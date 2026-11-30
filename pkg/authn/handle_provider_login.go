@@ -94,11 +94,15 @@ func (p *Portal) handleHTTPProviderLogin(ctx context.Context, w http.ResponseWri
 			return p.handleHTTPError(ctx, w, r, rr, http.StatusBadGateway)
 		}
 	}
-	if c := result.Cookie; c != nil {
+	if result.Cookie != nil {
+		// Snapshot the cookie before calling back into the provider for its name.
+		c := *result.Cookie
 		if c.Valid() != nil || !c.Secure || !c.HttpOnly || c.Domain != "" || c.Path != r.URL.Path || (c.SameSite != http.SameSiteLaxMode && c.SameSite != http.SameSiteStrictMode) || c.Name != login.GetLoginCookieName() || p.cookie.ValidateProviderLoginCookieName(c.Name, c.Path) != nil {
 			return p.handleHTTPError(ctx, w, r, rr, http.StatusBadGateway)
 		}
-		http.SetCookie(w, c)
+		// Make the portal's Secure guarantee explicit at issuance.
+		c.Secure = true
+		http.SetCookie(w, &c)
 	}
 	if result.RedirectURL != "" {
 		http.Redirect(w, r, result.RedirectURL, http.StatusFound)

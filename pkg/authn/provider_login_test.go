@@ -30,11 +30,12 @@ import (
 
 type hookLoginProvider struct {
 	externalLoginTestProvider
-	result      *idp.HTTPLoginResult
-	failure     error
-	name, realm string
-	cookieName  string
-	calls       int
+	result       *idp.HTTPLoginResult
+	failure      error
+	name, realm  string
+	cookieName   string
+	onCookieName func()
+	calls        int
 }
 
 func (p *hookLoginProvider) GetName() string {
@@ -50,6 +51,9 @@ func (p *hookLoginProvider) GetRealm() string {
 	return "upstream"
 }
 func (p *hookLoginProvider) GetLoginCookieName() string {
+	if p.onCookieName != nil {
+		p.onCookieName()
+	}
 	if p.cookieName != "" {
 		return p.cookieName
 	}
@@ -74,6 +78,7 @@ func TestProviderLoginRejectsInvalidResults(t *testing.T) {
 		{name: "http redirect", result: &idp.HTTPLoginResult{RedirectURL: "http://issuer.example.test"}, want: 502},
 		{name: "userinfo redirect", result: &idp.HTTPLoginResult{RedirectURL: "https://private@issuer.example.test"}, want: 502},
 		{name: "unsafe cookie", result: &idp.HTTPLoginResult{RedirectURL: "https://issuer.example.test", Cookie: &http.Cookie{Name: "state", Value: "x"}}, want: 502},
+		{name: "missing Secure", result: &idp.HTTPLoginResult{RedirectURL: "https://issuer.example.test", Cookie: &http.Cookie{Name: "state", Value: "x", HttpOnly: true, SameSite: http.SameSiteLaxMode, Path: "/auth/provider/upstream"}}, want: 502},
 		{name: "reserved cookie", result: &idp.HTTPLoginResult{RedirectURL: "https://issuer.example.test", Cookie: &http.Cookie{Name: "AUTHP_ACCESS_TOKEN", Value: "x", Secure: true, HttpOnly: true, SameSite: http.SameSiteLaxMode, Path: "/auth/provider/upstream"}}, want: 502},
 		{name: "error with identity", result: &idp.HTTPLoginResult{Identity: identity}, failure: errors.New("private verification error"), want: 401},
 		{name: "redirect", result: &idp.HTTPLoginResult{RedirectURL: "https://issuer.example.test/login"}, want: 302},
@@ -96,6 +101,15 @@ func TestProviderLoginRejectsInvalidResults(t *testing.T) {
 			}
 			if w.Code != tc.want || provider.calls != 1 || w.Header().Get("Authorization") != "" || strings.Contains(w.Body.String(), "private verification error") || rr.User.Username != "" {
 				t.Fatal("invalid result escaped boundary", w.Code)
+			}
+			if tc.result != nil && tc.result.Cookie != nil {
+				res := w.Result()
+				defer res.Body.Close()
+				for _, cookie := range res.Cookies() {
+					if cookie.Name == tc.result.Cookie.Name {
+						t.Fatal("rejected provider cookie was emitted")
+					}
+				}
 			}
 			if w.Header().Get("Referrer-Policy") != "no-referrer" || w.Header().Get("Cache-Control") != "no-store" {
 				t.Fatal("unsafe response headers")

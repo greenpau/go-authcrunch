@@ -126,7 +126,7 @@ files:
     pkg/authn/handle_json_beacon.go: 12437e60e60371daec59e75b75eb9f770bb39a83824b32526568dbd06174190a
     pkg/authn/handle_json_login.go: d9ab497c535bdc960317a285428b7d6c0174b85f9eb6e9b62bb14bdebcf659f2
     pkg/authn/handle_json_whoami.go: 52d7d318065dcb3e9689ef95ecee61729d32b9ee11b5bfd3ada58650b7b10d56
-    pkg/authn/handle_provider_login.go: af6b43b128ebc5ef5958bc7bae37ecc73235476d8e2a27cc89c870cf873dcfe1
+    pkg/authn/handle_provider_login.go: 4606cd2c1bb1dfb6076ea05d766bb0d9acd664c1e8cbf90dab53e22b4c89f19c
     pkg/authn/handle_register.go: d67fd72ac6e20cd543fa54af0822e05ba6a0e0f343dc824b6b3102dc35d22dba
     pkg/authn/icons/icon.go: 551a04786cc8d68efd0f81c581c1e37d0b77744183f9eb162d34609b7de9dbcc
     pkg/authn/idp_apikey_auth.go: 66369f049f8423ecf269e316693c83fe1a8642a79022cee588d23a835368c881

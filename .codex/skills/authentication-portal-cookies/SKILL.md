@@ -145,6 +145,12 @@ SameSite=Lax and callback-scoped. Factory.ValidateProviderLoginCookieName checks
 its name against the central cookieNames inventory with protocol-owned security
 attributes. The optional HTTP login capability declares its cookie name before
 portal construction and may emit only that name. Prefixes remain optional.
+The portal copies provider binding and deletion cookies before calling the
+provider's name getter. It validates the copy, rejects missing security
+attributes, and explicitly sets Secure when writing the validated cookie.
+[The TLS regression](../../../pkg/authn/provider_login_e2e_test.go) checks that
+changes to the provider's original cookie during name lookup cannot change
+the emitted security attributes, callback path, or deletion behavior.
 
 
 Cross-device login uses `CrossDeviceSessionIDCookieName`, defaulting to
