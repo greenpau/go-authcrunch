@@ -40,6 +40,7 @@ import (
 	"go.uber.org/zap"
 
 	"github.com/greenpau/go-authcrunch/internal/tests"
+	"github.com/greenpau/go-authcrunch/internal/tests/documentsfixture"
 	"github.com/greenpau/go-authcrunch/pkg/authclient"
 	"github.com/greenpau/go-authcrunch/pkg/authn"
 	"github.com/greenpau/go-authcrunch/pkg/authn/documents"
@@ -135,7 +136,7 @@ func newDocumentsE2E(t *testing.T, base string, enabled bool, customize ...func(
 
 func newDocumentsRuntime(t *testing.T, base string, enabled bool, store ids.IdentityStore, identityDirectory string, customize ...func(*authn.PortalConfig)) *documentsE2E {
 	t.Helper()
-	open, ciphertext := tests.NewDocumentsStoreFixture()
+	open, ciphertext := documentsfixture.New()
 	f := &documentsE2E{base: base, store: store, identityDirectory: identityDirectory, retainedCiphertext: ciphertext}
 
 	f.server = httptest.NewUnstartedServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

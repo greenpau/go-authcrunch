@@ -213,7 +213,10 @@ Run `python3.14 -m unittest discover -s assets/scripts/tests -p generate_acl_tes
 `assets/scripts/tests/generate_acl_test.py` exercises the real Make target in an
 isolated checkout with spaces in its path, reconstructs all four deleted files,
 compares them byte-for-byte with committed outputs, and runs the resulting Go
-tests. It also covers idempotence, read-only drift checks, a missing formatter,
+tests. The checkout copies `internal/tests` for common helpers. Put helpers
+that depend on other features in their own subpackages so the isolated ACL
+tests can compile with the packages they already copy. The fixture also
+covers idempotence, read-only drift checks, a missing formatter,
 and a real formatting failure after earlier artifacts rendered successfully.
 This reproducibility check runs in `ci-check` through `test-automation`;
 build/test commands never regenerate the working checkout's ACL files.

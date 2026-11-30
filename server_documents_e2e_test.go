@@ -27,7 +27,7 @@ import (
 	"testing"
 
 	"github.com/greenpau/go-authcrunch"
-	"github.com/greenpau/go-authcrunch/internal/tests"
+	"github.com/greenpau/go-authcrunch/internal/tests/documentsfixture"
 	"github.com/greenpau/go-authcrunch/pkg/authn/documents"
 	documentsparser "github.com/greenpau/go-authcrunch/pkg/authn/documents/parser"
 	cfgutil "github.com/greenpau/go-authcrunch/pkg/util/cfg"
@@ -106,7 +106,7 @@ func documentsRequest(t *testing.T, operation string, payload any) (string, stri
 }
 
 func TestE2EServerDocumentsComposition(t *testing.T) {
-	factory, _ := tests.NewDocumentsStoreFixture()
+	factory, _ := documentsfixture.New()
 	options := authcrunch.ServerOptions{DocumentsFactories: map[string]documents.Factory{"fixture-vault": factory}}
 	f := newServerCompositionFixtureWithOptions(t, true, options, func(c *authcrunch.Config) {
 		portal := c.AuthenticationPortals[0]

@@ -292,6 +292,9 @@ storing a chunk or grant; fresh authorized work must still succeed. Keep these
 journeys in the native OpenAPI contract suite as well as the Documents suite.
 `server_documents_e2e_test.go` exercises root configuration serialization, custom
 cookies, browser refresh/logout, administrative isolation and root server restart.
+The portal and root tests share the in-memory backend in
+`internal/tests/documentsfixture`. Keep its Documents dependency in that
+subpackage so isolated tests of other features can use `internal/tests`.
 Register new exported models in `internal/tag/tag_test.go`, with matching
 JSON/XML/YAML tags and explicit exceptions for required wire fields. Required
 values and empty lists must retain their JSON representation.

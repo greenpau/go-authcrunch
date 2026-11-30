@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-package tests
+// Package documentsfixture supplies storage for the File Vault TLS tests.
+package documentsfixture
 
 import (
 	"bytes"
@@ -48,9 +49,9 @@ type documentsFixtureStore struct {
 	limits documents.Config
 }
 
-// NewDocumentsStoreFixture creates a shared test backend for portal replacements.
+// New creates a shared test backend for portal replacements.
 // The second function returns the bytes retained for ciphertext verification.
-func NewDocumentsStoreFixture() (documents.Factory, func() []byte) {
+func New() (documents.Factory, func() []byte) {
 	state := &documentsFixtureState{
 		id: documentsFixtureID(), bindings: make(map[string][2]string),
 		keys: make(map[string]documents.Key), files: make(map[string]*documentsFixtureFile),
