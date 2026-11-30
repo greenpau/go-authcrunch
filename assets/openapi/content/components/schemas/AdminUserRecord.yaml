@@ -1,12 +1,12 @@
 type: object
-description: Account record for admin operation=info. SQLite returns a safe projection with kind=sqlite, structured roles/name/email, credential_version and password count; it omits verifier collections and unavailable timestamps. Local stores return their legacy full record. Unlike the user list/profile
+description: Account record for admin operation=info. A declared backend can return a safe projection with its kind, structured roles and email, credential version, and supported counts. Local stores return their legacy full record. Unlike the user list/profile
   metadata projection, it can contain password hashes, API-key hashes and MFA secrets. Optional fields
   reflect stored data; no wrapper timestamp or status is added to this result.
 properties:
   kind:
     type: string
-    const: sqlite
-    description: Present on the SQLite safe projection; absent on legacy local records.
+    minLength: 1
+    description: The authentic backend kind on a safe projection. Legacy local records omit it.
   capabilities:
     $ref: StoreCapabilities.yaml
   credential_counts:
@@ -16,8 +16,8 @@ properties:
     properties:
       password:
         type: integer
-        const: 1
-        description: SQLite stores exactly one password verifier; the verifier is never returned here.
+        minimum: 0
+        description: Number of supported password records. Verifiers are outside the count.
     description: Supported counts only. Missing credential collections are unsupported, not empty.
   id:
     type: string
@@ -37,7 +37,7 @@ properties:
           description: Configured provider or LDAP store name.
         kind:
           type: string
-          description: Backend kind, such as oauth, saml, ldap or sqlite-ticket.
+          description: Backend kind, such as oauth, saml or ldap.
         issuer:
           type: string
           description: Verified issuer namespace or trusted directory realm.
@@ -157,9 +157,7 @@ required:
 - id
 additionalProperties: true
 if:
-  required: [kind]
-  properties:
-    kind: {const: sqlite}
+  required: [kind, credential_counts, capabilities]
 then:
   required: [username, email_address, roles, disabled, credential_version, credential_counts, capabilities]
   not:
@@ -181,5 +179,3 @@ x-source-files:
 - pkg/identity/profile.go
 - pkg/identity/role.go
 - pkg/identity/lockout.go
-- plugins/identity-stores/sqlite/profile.go
-- plugins/identity-stores/sqlite/store.go

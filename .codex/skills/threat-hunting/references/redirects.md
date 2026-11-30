@@ -323,8 +323,8 @@ scanner output alone does not establish these contracts.
 For per-flow login destinations, run:
 
 ```sh
-make test TEST_DIR='./pkg/authn/... ./pkg/idp/oauth ./pkg/redirects ./plugins/identity-providers/sqlite .' TEST='MatchRejectsDotSegments|LoginReturnURL|LoginPageLocation|LoginElsewhereProbe|HTTPPortalSigned|RefererCookieCleanup|^TestE2ELoginRedirect|LoginContinuation|LoginRedirectFreshBack|LoginPageProviderLinks|SQLiteTicketPortalLoginPageDestination|LoginFlowDestination|LoginSignedInReturnsToOwnDestination|LoginRefreshContinues|LoginScreenFlowDestination|BasicLoginCarriesFlowDestination|ExternalLogin|StateBindingReturnURL|ReturnsBoundDestination|LoginRedirectPerTab|LoginRedirectBoundaries|SAMLCallbackIgnoresDestination|LoginElsewhere' COVERAGE_DIR=.coverage/login-destinations
-make test TEST_DIR='./pkg/authn/... ./pkg/idp/saml ./pkg/registry ./internal/sqlitedb ./plugins/registration-workflows/sqlite/...' TEST='LegacyTheme|LoginDestination|Registration|Migration|SAML|StateManager|CrossDevice' COVERAGE_DIR=.coverage/login-destinations-extended
+make test TEST_DIR='./pkg/authn/... ./pkg/idp/oauth ./pkg/redirects .' TEST='MatchRejectsDotSegments|LoginReturnURL|LoginPageLocation|LoginElsewhereProbe|HTTPPortalSigned|RefererCookieCleanup|^TestE2ELoginRedirect|LoginContinuation|LoginRedirectFreshBack|LoginPageProviderLinks|LoginFlowDestination|LoginSignedInReturnsToOwnDestination|LoginRefreshContinues|LoginScreenFlowDestination|BasicLoginCarriesFlowDestination|ExternalLogin|StateBindingReturnURL|ReturnsBoundDestination|LoginRedirectPerTab|LoginRedirectBoundaries|SAMLCallbackIgnoresDestination|LoginElsewhere' COVERAGE_DIR=.coverage/login-destinations
+make test TEST_DIR='./pkg/authn/... ./pkg/idp/saml ./pkg/registry' TEST='LegacyTheme|LoginDestination|Registration|Migration|SAML|StateManager|CrossDevice' COVERAGE_DIR=.coverage/login-destinations-extended
 make test-ui
 ```
 

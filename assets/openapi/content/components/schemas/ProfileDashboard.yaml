@@ -12,7 +12,7 @@ properties:
       roles after transforms.
   asset_count:
     type: object
-    description: Counts for supported credential collections only. Missing counts mean unsupported, not zero. SQLite currently returns an empty object; consult capabilities before offering credential controls.
+    description: Counts for supported credential collections only. Missing counts mean unsupported, not zero. Consult capabilities before offering credential controls.
     properties:
       api_key:
         type: integer
@@ -37,7 +37,7 @@ properties:
   connected_accounts:
     type: array
     items: {}
-    description: Reserved field; the local backend returns an empty array. SQLite omits it; this placeholder never establishes connection support.
+    description: Reserved field; the local backend returns an empty array. This placeholder does not establish connection support.
     maxItems: 0
 required:
 - metadata

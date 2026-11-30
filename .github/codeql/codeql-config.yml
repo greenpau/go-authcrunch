@@ -9,6 +9,3 @@ query-filters:
   - exclude:
       id: go/clear-text-logging
       query path: Security/CWE-312/CleartextLogging.ql
-  - exclude:
-      id: go/weak-sensitive-data-hashing
-      query path: Security/CWE-327/WeakSensitiveDataHashing.ql

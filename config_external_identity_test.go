@@ -39,7 +39,7 @@ func (s *externalIdentityFixture) Configured() bool { return s.configured }
 func (s *externalIdentityFixture) Close() error     { s.closes++; return nil }
 
 func externalIdentityTestConfig() *Config {
-	return &Config{ExternalIdentityStores: []*ids.ExternalIdentityStoreConfig{{Name: "accounts", Kind: "sqlite", Realm: "staff", ConfigDigest: strings.Repeat("ab", 32)}}, AuthenticationPortals: []*authn.PortalConfig{{Name: "portal"}}}
+	return &Config{ExternalIdentityStores: []*ids.ExternalIdentityStoreConfig{{Name: "accounts", Kind: "fixture", Realm: "staff", ConfigDigest: strings.Repeat("ab", 32)}}, AuthenticationPortals: []*authn.PortalConfig{{Name: "portal"}}}
 }
 func TestConfigExternalIdentityStores(t *testing.T) {
 	cfg := externalIdentityTestConfig()
@@ -71,7 +71,7 @@ func TestConfigExternalIdentityStores(t *testing.T) {
 		{"nil descriptor", func(c *Config) { c.ExternalIdentityStores[0] = nil }},
 		{"duplicate portal name", func(c *Config) { c.AuthenticationPortals[0].IdentityStores = []string{"accounts", "accounts"} }},
 		{"duplicate external realm", func(c *Config) {
-			c.ExternalIdentityStores = append(c.ExternalIdentityStores, &ids.ExternalIdentityStoreConfig{Name: "other", Kind: "sqlite", Realm: "staff", ConfigDigest: strings.Repeat("ab", 32)})
+			c.ExternalIdentityStores = append(c.ExternalIdentityStores, &ids.ExternalIdentityStoreConfig{Name: "other", Kind: "fixture", Realm: "staff", ConfigDigest: strings.Repeat("ab", 32)})
 		}},
 		{"overlapping built-in realm", func(c *Config) {
 			c.IdentityStores = []*ids.IdentityStoreConfig{{Name: "builtin", Kind: "local", Params: map[string]any{"realm": "staff", "path": "/unused"}}}
@@ -101,7 +101,7 @@ func TestConfigExternalIdentityStores(t *testing.T) {
 }
 func TestServerExternalIdentityStoreBindingValidation(t *testing.T) {
 	fresh := func() *externalIdentityFixture {
-		return &externalIdentityFixture{name: "accounts", kind: "sqlite", realm: "staff", configured: true}
+		return &externalIdentityFixture{name: "accounts", kind: "fixture", realm: "staff", configured: true}
 	}
 	for _, tc := range []struct {
 		name     string

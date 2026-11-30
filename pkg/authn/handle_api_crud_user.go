@@ -23,10 +23,10 @@ import (
 
 	"net/http"
 
-	"github.com/greenpau/go-authcrunch/internal/sqlitedb"
 	"github.com/greenpau/go-authcrunch/pkg/identity"
 	"github.com/greenpau/go-authcrunch/pkg/ids/local"
 	"github.com/greenpau/go-authcrunch/pkg/requests"
+	"github.com/greenpau/go-authcrunch/pkg/storage"
 	"github.com/greenpau/go-authcrunch/pkg/user"
 	"go.uber.org/zap"
 )
@@ -448,9 +448,9 @@ func (p *Portal) handleAPICrudUser(ctx context.Context, w http.ResponseWriter, r
 			// safe reconciliation signal without exposing backend error strings.
 			resp["error"], resp["code"] = "Operation failed", "operation_failed"
 			switch {
-			case errors.Is(err, sqlitedb.ErrCommitUncertain):
+			case errors.Is(err, storage.ErrCommitUncertain):
 				resp["error"], resp["code"] = "Mutation outcome uncertain; read current state before retrying", "commit_uncertain"
-			case errors.Is(err, sqlitedb.ErrUnavailable), errors.Is(err, context.DeadlineExceeded), errors.Is(err, context.Canceled):
+			case errors.Is(err, storage.ErrUnavailable), errors.Is(err, context.DeadlineExceeded), errors.Is(err, context.Canceled):
 				resp["error"], resp["code"] = "Storage unavailable", "storage_unavailable"
 			}
 		}

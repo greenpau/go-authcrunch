@@ -4,23 +4,23 @@ required:
 properties:
   kind:
     type: string
-    description: SQLite reports its actual kind.
+    description: Authentic backend kind for this realm.
   realm:
     type: string
     description: Configured realm identifier.
   password_only:
     type: boolean
-    description: SQLite currently provides password authentication only.
+    description: Authentication mechanisms declared by the selected realm.
   capabilities:
     $ref: StoreCapabilities.yaml
   max_users:
     type: integer
     const: 10000
-    description: SQLite complete-list capacity, not pagination size.
+    description: Backend capacity for a complete list.
   query_supported:
     type: boolean
     const: false
-    description: SQLite user listing supports only empty or all queries.
+    description: List filters supported by this realm.
   path:
     type: string
     description: Server-side database location exposed by the selected store; this is not a client URL.
@@ -153,4 +153,3 @@ x-source-files:
 - pkg/authn/handle_api_realm_info.go
 - pkg/identity/database.go
 - pkg/identity/user.go
-- plugins/identity-stores/sqlite/store.go

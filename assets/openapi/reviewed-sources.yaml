@@ -10,7 +10,6 @@ files:
     config_oauth_applications.go: c3d105f8cb5eab55866d97259bd990d3b0da25eb68412f6069b293e21c20491d
     config_oauth_authorization.go: 19e0d80bce0f703c65752ade6259436bd033bc258a420a76b83a1edb0ab6de62
     internal/accessclaims/claims.go: 89d204a1a2aae7afc80549b6c43da3b17a87af07b08811d2cfd5c536577077bb
-    internal/sqlitedb/database.go: d071b9286b1f05b2b8644467019390c890173a4ab6fa36caf33e44623e8d225f
     pkg/apiauth/auth_error_response.go: 15887895577cd296d58d59e5feda3db37732348547dd488c9fcd5bfe1b8434a0
     pkg/apiauth/auth_request.go: 033621ff07d821fb87bd1e18287ca99cb82bcdacc387d455ccc86ffd244e4dc9
     pkg/apiauth/auth_response.go: 485363e7e285da38ab07a463b30e540744f168a18558e54a9123f619db909b9e
@@ -81,23 +80,21 @@ files:
     pkg/authn/cross_device_http.go: c908aab189cb48383eef102f72e06de764fa8388deaa8c1fbc7f31cd9cf0f6b5
     pkg/authn/cross_device_store.go: 9e59ee39cb388db34f89fe365c73826ccf824d4c4ace89d5fbdbcf95998d46d3
     pkg/authn/direct_authentication_identity.go: ef551799147671803e91e50a4d02d88f1584e088d1ea3e0b234a29d9e6c8f2f6
-    pkg/authn/documents.go: d989fe62d2c81b63eb10ec49ad5544d3192ac9a9c16d333005d6dddca38138c5
-    pkg/authn/documents/backend.go: c21044d5034459b1576641fad9dee3d4bc2c618b748894a706aee715b50ce4b8
+    pkg/authn/documents.go: 03d895b46803b0559ca4515f23e57beeb15a8dc0415a45fa1acef640f478e3e3
+    pkg/authn/documents/backend.go: 21daca7c38868aac0c2b2dd5fdc4c47c175c22a96d8fb4d28a08e2004d7b50f8
     pkg/authn/documents/client/crypto.mjs: 6108353eb784233f14edf1ba2f79c0ad80d4a2487ae7d5f1334480e292e8648f
-    pkg/authn/documents/config.go: c789a85de3ace60ef523450bea6eda777e166f1b5967bd165cfcce48548eae95
-    pkg/authn/documents/parser/parser.go: 66192fccab3687dfcdc06210a6191f6daaa4c245bbf1d31bd6f5b3065150c98b
-    pkg/authn/documents/protocol.go: 2388137cdec9085e9c3e401f7cc07245f8454102c7046a17241ce490a3812117
-    pkg/authn/documents/store.go: 9848b8cac7437c393cfc130a9399b4e2e2901ee14efd84e1f24cd281005fa3e0
-    pkg/authn/documents/transfer.go: aa9ce6083954a1f4ad30aaffab972db26e29ebd8a3a44f37342a1013c332919a
+    pkg/authn/documents/config.go: aef6fdba6d134748585fc79406f2d2d82b5c9e359f93d0ee51e5f224c9544dc4
+    pkg/authn/documents/parser/parser.go: 6758fd0e6ef804300f6d3ff8fb0efad693d66a0b86fb927f7b02b70543c77022
+    pkg/authn/documents/protocol.go: 5fe090698b61ff5dca74d696da13084c6b62bb277dc25a92d67a6660c4c41741
     pkg/authn/documents_api_config.go: 31c0dbb2de39e2fec7ef0f599eb640860e256507f652dcf8e4d7b8ebb3662d40
-    pkg/authn/documents_http.go: 2c64720b02c00f4a5426490bb860b418b56542c064db2a41883eede45934481c
+    pkg/authn/documents_http.go: 8862d3d870ba11845bdabc9fd6420f2c9b2db75cdef20e9b50c2ed52db9c6e66
     pkg/authn/enums/operator/operator.go: baade7cce4c965d2fb7e67d8cc27b7a39da231bef0a42455e7ad189331f2d576
     pkg/authn/enums/role/role.go: 7780fa2dfbbb8fbc1cd50c99a6839a88b64b1f34bad5b2f708f671e42ee45fc1
     pkg/authn/extract_base_path.go: f1420ac0af83a0421599feeac5a59cb2986cfb44fc42af68bafa7892a6324d76
     pkg/authn/gatekeeper.go: 2b6e8aafd96198fa6139bcd6df27732204b3910a139d0c44e873425be996acad
     pkg/authn/handle_api_admin.go: b86fd22d5eddeb8424698f1e2b80417225b4145f5a1e9606e2e53bc08d0894c4
-    pkg/authn/handle_api_capabilities.go: fc55837c54ecd535a2e59b59ea792ca33aba33c980a5d4ee2249a55f7f546ff2
-    pkg/authn/handle_api_crud_user.go: 76986efba1f6e98f038beb625812863d9d94d5410337828ca9198df8422acffe
+    pkg/authn/handle_api_capabilities.go: a57eb90b2b7338b866d35749af55a18a1af6eedc9fba4818ad6b801cdd658e1f
+    pkg/authn/handle_api_crud_user.go: d149edfba7814da4d95c47ec6744277117969e08beee7ca4900e291c20c9ebe2
     pkg/authn/handle_api_list_realms.go: 585b63a97edd3100d51a50168bad23ccb79c9a03bf48594c0b364bf37026c355
     pkg/authn/handle_api_list_users.go: c65664eae9014dc1a711adb238ac4d569b7270959d6de2ef297cb646387de9cb
     pkg/authn/handle_api_metadata.go: cf51875055b69a545dcbad0b76d40f35149132f0ab224a5743a1429cad21a5ad
@@ -145,11 +142,11 @@ files:
     pkg/authn/password_attempt_limiter.go: 0001de3e6eb4ec0b94652c785817fdfe687b67179c6c3b62d077101893f1c900
     pkg/authn/password_form_validator.go: 1e30735fcc1abc71b9f36d752c315ff0aff3514bdfbc8d9cac66edd973817456
     pkg/authn/persistent_state.go: 1ea4bfeaa135f1fa1be0af8d31cb8c06a55f73b9439ad103d52a8a03bb3169f8
-    pkg/authn/portal.go: 14826d1ff478db8e0f635a1f844024cc87f39000cb6ca15290ef36423bcd9452
+    pkg/authn/portal.go: 15cb3ef2bd9bfdcb205bba25cbb266fbcb25852240499e4b7993aa4da570f3f3
     pkg/authn/portal_apps.go: 246e33e9640dc3a054b64f9c25f1843121a9e1328c8d85a5cbc4da6967a00b4d
     pkg/authn/portal_mount.go: e78c00bf122df8c4e77a19af674e2df74de43b770bd95d2670fca2f3977f37c8
     pkg/authn/profile_auth_challenges.go: d016b39d03224bc98eb22d6f46698093637f41b126b0d9f65a6a219cc7b9a115
-    pkg/authn/profile_capabilities.go: 32385faf3869315316e5d7e4ec3e5f750854fd795ff9d90db6b112497f273e3c
+    pkg/authn/profile_capabilities.go: 3409ae5a1142229c190d57f9f712a43b804967d949d3ed28e0eb59ad63c22ac3
     pkg/authn/profile_identity.go: f615675041248995786e11b5d7e4b5b252c42319701f7bc0180f5cbab1c18ac3
     pkg/authn/respond_api.go: e41ee8ab2cd9ff4f1a3257b8a30f93f8464163b9737322bb6c4552776243bbde
     pkg/authn/respond_http.go: 87a449b9bb5543c7e37a34de7d61edcad50632e3bcecb0e1408a4297f3300268
@@ -366,6 +363,7 @@ files:
     pkg/sso/metadata.go: e7e4fb6c3133c7e365606f455e345606f01a33e019eb4f5671f5cf1be1f20c03
     pkg/sso/provider.go: 75a1854f8c6187b0a89c417c505b08f25421e2dab8d11397ee544a316c5a9fe4
     pkg/sso/request.go: 52e0082c5f34cfd9b110399ecd881a1159934af9f218f95c5173ed66f1e28ae7
+    pkg/storage/errors.go: c133e4a9432fd2035ef5de6745566d8f95bf637d2aaf53d73d050cede4fad505
     pkg/system/api_key_auth_message.go: 2275a74005bbb6c10a961c51ef8980b50d816275936a0bb78f85b9e7b2e4da2a
     pkg/system/auth_response_message.go: c452888dca3f9d59a8ca5acc47d88981d02368b3c8b167cea0260edce300d2c9
     pkg/system/basic_auth_message.go: ec2db79f43fb3c8090afe669128535085858ccb4a3d6eee4f41c52fe810901eb
@@ -392,29 +390,5 @@ files:
     plugins/cryptographic-signing/rsapss/metadata.go: 6663934e724f2da3076b0aec772aedf634389de166cb1dc1a544dca5080dd4d2
     plugins/cryptographic-signing/rsapss/parser/parser.go: 09977e49eb9997d65e022ac2c9b229cfd7af518d267395bf8c4cad79b80d9a51
     plugins/cryptographic-signing/rsapss/signer.go: fed04bafe72ebfd998bdf76a3aa19011bb28283a8a6efdb96f7186ab87c802f5
-    plugins/identity-providers/sqlite/config.go: c99ae15dc81ddb7ba238ebb2480af94c12a5f9341ecceb034809b599cbaa3878
-    plugins/identity-providers/sqlite/parser/parser.go: 357852632949680bccf581dcc1b11e1acda5c9779eeb8b00fe5bbb396eb646f8
-    plugins/identity-providers/sqlite/provider.go: 3780b59e1ca61be98e5aabda7757159b3bfd79937ade6479765d516282d50a66
-    plugins/identity-stores/sqlite/config.go: 77ed0a83f1d1429822907d6b93b7929b44ffdbc13b16104e05ab30f3154d0b1f
-    plugins/identity-stores/sqlite/parser/parser.go: 3dd1cd5a7b6d00ca29da2c86f5b6eacc12a14530cb20275761bf458d32762dc1
-    plugins/identity-stores/sqlite/profile.go: d9ff50211a9565232d6a24f654b0ef478f8cd9919f40f60eafd677e643dcc771
-    plugins/identity-stores/sqlite/store.go: a43e12232860e04c030e10bc1ef2fb4c3ad3d511ed51fdb128b71597cb9545d0
-    plugins/messaging/sqlite/config.go: 69c8796a94b79dae329e5774ce2127e774c1a2b68e989c3f69b3b45924bff403
-    plugins/messaging/sqlite/outbox.go: 4603f607fe214050eb1418e06e6263d59f50346a8d6c4ce83b6c2b52192b6531
-    plugins/messaging/sqlite/parser/parser.go: e88c2cac603da0f8df3f22982a6c40de617b3196d5bb8cf27f2de62481f79657
-    plugins/oauth-login-storage/sqlite/config.go: 98209c1750171fd425144fff4e928fd53391ffa294a3815c5953eccef43f1626
-    plugins/oauth-login-storage/sqlite/parser/parser.go: 35534e0835a0b160f111033e6afc7d489372e4ae451087631ceaa4abcb2e8ffb
-    plugins/oauth-login-storage/sqlite/store.go: 93a5fa57f10de9d62794be6711ab6bb7e96cc616d825f39dca5cc710dccfddb8
-    plugins/registration-workflows/sqlite/config.go: 9785f115b65e64aea1921465c7cbd8336964551dd8cd60dc5f16944af9f93b72
-    plugins/registration-workflows/sqlite/parser/parser.go: 757678ff613256309f3a9a536ff968ed87cde46c3ee691300193d98a031fbd04
-    plugins/registration-workflows/sqlite/workflow.go: 5961c32949b00a17cb4f80198839ab82d36c56d759cd71c8e8f23bc199246cd0
-    plugins/session-and-refresh-storage/sqlite/config.go: cca27773a01684cf80a2998de0013be87a37ba87f0f1a9c527d3248228c9fa47
-    plugins/session-and-refresh-storage/sqlite/managed.go: ac7fa771063b612f6592d487b443dc64ec9680ac89c426623e4581b6ffa33624
-    plugins/session-and-refresh-storage/sqlite/migration.go: 742b27f5810a7d83da3210500c114b41b0aa30f3826dfc9a80f04853575e7937
-    plugins/session-and-refresh-storage/sqlite/operations.go: 6ac6520564598d8d2cf52f0ee3466c77c899174fb16d91337bbc407577dfcf40
-    plugins/session-and-refresh-storage/sqlite/parser/parser.go: f680c20ab6b6fb46daef4c33417dfd4080a96d40023ec46632d68df3234260eb
-    plugins/session-and-refresh-storage/sqlite/record.go: 91c05fab280cd87a2a0d1316c081c2e3b839c8559eb0e381472e9b75a878a21d
-    plugins/session-and-refresh-storage/sqlite/schema.go: b724a222f4a2957200645320a0c4b60488f85bf2f8913b198d53ef1c1b666053
-    plugins/session-and-refresh-storage/sqlite/store.go: 5d4070be16b13ad18483a88290d466892cb00b936629ef0522e9c3bfee728894
-    server.go: caa952a94418cbd7bceffa52cd871b8b052e15fc5495b1620f014c7160753d3d
+    server.go: 0d725ed28f85a60e9bf047ca012e518fb04b4dc22c272baf1a6856a8d7929c97
     server_persistent_state.go: 42dfe5b07dc769781654b9dcb411b40ae883731ed8842e8385ec06c1d1fd3dbf

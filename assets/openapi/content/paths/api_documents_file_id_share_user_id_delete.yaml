@@ -79,8 +79,7 @@ delete:
       $ref: ../components/responses/DocumentsUnavailable.yaml
   x-source-files:
   - pkg/authn/documents_http.go
-  - pkg/authn/documents/store.go
-  - pkg/authn/documents/transfer.go
+  - pkg/authn/documents/backend.go
   - pkg/authn/documents/protocol.go
   - pkg/authn/documents/config.go
   parameters:

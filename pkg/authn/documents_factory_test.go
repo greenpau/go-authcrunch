@@ -9,6 +9,7 @@ import (
 
 	"github.com/greenpau/go-authcrunch/pkg/authn/documents"
 	"github.com/greenpau/go-authcrunch/pkg/identity"
+	"github.com/greenpau/go-authcrunch/pkg/storage"
 )
 
 type documentsFactoryHandle struct {
@@ -62,11 +63,18 @@ func TestDocumentsFactoryOwnershipAndConfigSnapshot(t *testing.T) {
 }
 
 func TestDocumentsPortableStorageErrors(t *testing.T) {
+	if !errors.Is(documents.ErrUnavailable, storage.ErrUnavailable) ||
+		!errors.Is(documents.ErrCommitUncertain, storage.ErrCommitUncertain) {
+		t.Fatal("vault errors cannot cross identity storage boundaries")
+	}
 	if status := documentsStatus(documents.ErrUnavailable); status != http.StatusServiceUnavailable {
 		t.Fatalf("portable availability error received HTTP %d", status)
 	}
 	err := errors.Join(identity.ErrRefreshIdentityDenied, documents.ErrCommitUncertain)
 	if status := documentsStatus(err); status != http.StatusServiceUnavailable || !documentsCommitUncertain(err) {
 		t.Fatalf("outer denial masked uncertain mutation: HTTP %d", status)
+	}
+	if status := documentsStatus(errors.Join(storage.ErrUnavailable, identity.ErrRefreshIdentityDenied)); status != http.StatusServiceUnavailable {
+		t.Fatalf("outer identity storage failure received HTTP %d", status)
 	}
 }

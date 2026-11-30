@@ -97,11 +97,16 @@ embedding application to apply to AuthCrunch configuration. Host registration
 and configuration syntax belong to that application's adapter; this library
 does not automatically discover or load plugins.
 
+SQLite storage backends are maintained in
+[go-authcrunch-sqlite](https://github.com/greenpau/go-authcrunch-sqlite). Use
+[caddy-security-sqlite](https://github.com/greenpau/caddy-security-sqlite) to
+register them in Caddy, including the named File Vault store.
+
 ### Secrets
 
 | Plugin | Backend |
 | --- | --- |
-| [SQLite](plugins/secrets/sqlite) | Private local JSON records with explicit consumer adoption, pure Go |
+| [SQLite](https://github.com/greenpau/go-authcrunch-sqlite/tree/main/secrets) | Private local JSON records with explicit consumer adoption, pure Go |
 | [`go-authcrunch-secrets-static-secrets-manager`](https://github.com/greenpau/go-authcrunch-secrets-static-secrets-manager) | Statically configured secret maps |
 | [`go-authcrunch-secrets-aws-secrets-manager`](https://github.com/greenpau/go-authcrunch-secrets-aws-secrets-manager) | JSON secrets retrieved from AWS Secrets Manager |
 
@@ -119,12 +124,13 @@ installed or automatically loadable backends.
 
 | Category | Purpose | Integration status |
 | --- | --- | --- |
-| [Identity stores](.codex/skills/plugin-development/references/plugin-categories.md#identity-stores) | Account databases such as PostgreSQL, DynamoDB, or Consul | [SQLite password plugin](plugins/identity-stores/sqlite) with portal injection; new root-config kinds need dispatch integration |
-| [Identity providers](.codex/skills/plugin-development/references/plugin-categories.md#identity-providers) | Federation services and authentication protocols | [SQLite sign-in tickets](plugins/identity-providers/sqlite), trusted issuance and browser-bound portal login |
-| [Credential authenticators](.codex/skills/plugin-development/references/plugin-categories.md#credential-authenticators) | External Basic-credential or API-key verification | [SQLite API-key plugin](plugins/credential-authenticators/sqlite), fresh gatekeeper verification and configured realm binding |
-| [Messaging](.codex/skills/plugin-development/references/plugin-categories.md#messaging) | Email APIs and notification delivery | [SQLite outbox](plugins/messaging/sqlite), runtime provider binding and registration notifications |
-| [Registration workflows](.codex/skills/plugin-development/references/plugin-categories.md#registration-workflows) | Invitations, approvals, and account creation | [SQLite email confirmation](plugins/registration-workflows/sqlite), recoverable account creation and portal attachment; root configuration is local-only |
-| [Session and refresh storage](.codex/skills/plugin-development/references/plugin-categories.md#session-and-refresh-storage) | Shared token-family storage and revocation | [SQLite plugin](plugins/session-and-refresh-storage/sqlite) for refresh-engine composition; portal selection needs wiring |
+| [Identity stores](.codex/skills/plugin-development/references/plugin-categories.md#identity-stores) | Account databases such as PostgreSQL, DynamoDB, or Consul | Named external bindings through `ServerOptions.IdentityStores` |
+| [Identity providers](.codex/skills/plugin-development/references/plugin-categories.md#identity-providers) | Federation services and authentication protocols | Named external bindings supporting browser-bound HTTP login and trusted issuance |
+| [Credential authenticators](.codex/skills/plugin-development/references/plugin-categories.md#credential-authenticators) | External Basic-credential or API-key verification | `Gatekeeper.AddAuthenticators` with fresh credential checks and configured realm binding |
+| [Messaging](.codex/skills/plugin-development/references/plugin-categories.md#messaging) | Email APIs and notification delivery | `messaging.Config.AddProvider` with registration notifications |
+| [Registration workflows](.codex/skills/plugin-development/references/plugin-categories.md#registration-workflows) | Invitations, approvals, and account creation | Named external registries with optional single-use email confirmation |
+| [Session and refresh storage](.codex/skills/plugin-development/references/plugin-categories.md#session-and-refresh-storage) | Shared token-family storage and revocation | Managed generation views through `ServerOptions.RefreshStores` |
+| [File Vault storage](.codex/skills/plugin-development/references/plugin-categories.md#file-vault-storage) | Encrypt, store, and share documents with portal-bound keys | Named factories through `ServerOptions.DocumentsFactories` |
 | [Cryptographic signing](.codex/skills/plugin-development/references/plugin-categories.md#cryptographic-signing) | Sign approved token claims with a selected key | [Local PS256 plugin](plugins/cryptographic-signing/rsapss), refresh-engine injection, and core verification; general portal/OIDC signer selection remains separate |
 | [External authorization](.codex/skills/plugin-development/references/plugin-categories.md#external-authorization) | Decisions from an external policy service | Required gatekeeper/validator decisions and [HTTP JSON plugin](plugins/external-authorization/httpjson) |
 | [Claims enrichment](.codex/skills/plugin-development/references/plugin-categories.md#claims-enrichment) | Trusted organization, group, or entitlement attributes | Request-time gatekeeper/validator hook and [static claims plugin](plugins/claims-enrichment/static) |

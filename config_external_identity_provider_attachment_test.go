@@ -121,8 +121,8 @@ func TestServerExternalIdentityProviderAttachmentPreflight(t *testing.T) {
 		{"disabled target", func(c *Config, _ *ServerOptions, _ *externalProviderFixture) { c.AddDisabledIdentityStore("accounts") }},
 		{"external target", func(c *Config, o *ServerOptions, _ *externalProviderFixture) {
 			c.IdentityStores = nil
-			c.ExternalIdentityStores = []*ids.ExternalIdentityStoreConfig{{Name: "accounts", Kind: "sqlite", Realm: "local", ConfigDigest: strings.Repeat("ab", 32)}}
-			o.IdentityStores = map[string]ids.IdentityStore{"accounts": &externalIdentityFixture{name: "accounts", kind: "sqlite", realm: "local", configured: true}}
+			c.ExternalIdentityStores = []*ids.ExternalIdentityStoreConfig{{Name: "accounts", Kind: "fixture", Realm: "local", ConfigDigest: strings.Repeat("ab", 32)}}
+			o.IdentityStores = map[string]ids.IdentityStore{"accounts": &externalIdentityFixture{name: "accounts", kind: "fixture", realm: "local", configured: true}}
 		}},
 		{"already bound", func(_ *Config, _ *ServerOptions, p *externalProviderFixture) {
 			db, err := identity.NewDatabase(":memory:")

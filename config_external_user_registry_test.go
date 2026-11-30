@@ -33,7 +33,7 @@ import (
 
 func externalRegistryTestConfig() *Config {
 	cfg := externalIdentityTestConfig()
-	cfg.ExternalUserRegistries = []*registry.ExternalUserRegistryConfig{{Name: "signup", Kind: "sqlite", IdentityStore: "accounts", Realm: "staff", EmailProvider: "mail", ConfigDigest: strings.Repeat("ab", 32)}}
+	cfg.ExternalUserRegistries = []*registry.ExternalUserRegistryConfig{{Name: "signup", Kind: "fixture", IdentityStore: "accounts", Realm: "staff", EmailProvider: "mail", ConfigDigest: strings.Repeat("ab", 32)}}
 	return cfg
 }
 
@@ -166,7 +166,7 @@ func (r *externalRegistryFixture) Validate() error {
 }
 func TestServerExternalUserRegistryBindingValidation(t *testing.T) {
 	fresh := func() *externalRegistryFixture {
-		return &externalRegistryFixture{name: "signup", kind: "sqlite", store: "accounts", realm: "staff", email: "mail"}
+		return &externalRegistryFixture{name: "signup", kind: "fixture", store: "accounts", realm: "staff", email: "mail"}
 	}
 	for _, tc := range []struct {
 		name   string
@@ -197,7 +197,7 @@ func TestServerExternalUserRegistryBindingValidation(t *testing.T) {
 			c.Messaging = &messaging.Config{FileProviders: []*messaging.FileProvider{{Name: "mail"}}}
 			bindings := map[string]registry.Provider{"signup": fresh()}
 			tc.change(bindings, c)
-			opts := ServerOptions{IdentityStores: map[string]ids.IdentityStore{"accounts": &externalIdentityFixture{name: "accounts", realm: "staff", kind: "sqlite", configured: true}}, UserRegistries: bindings}
+			opts := ServerOptions{IdentityStores: map[string]ids.IdentityStore{"accounts": &externalIdentityFixture{name: "accounts", realm: "staff", kind: "fixture", configured: true}}, UserRegistries: bindings}
 			if root, err := NewServerWithOptions(c, zap.NewNop(), opts); root != nil || err == nil {
 				t.Fatal("invalid borrowed registry accepted")
 			} else if strings.Contains(err.Error(), "synthetic private dependency") {

@@ -141,7 +141,7 @@ External identity provider descriptors also enter the normalized root binding.
 Their digests describe configuration, not live attachment identity. A ticket
 provider can restore pending SQLite tickets after replacement while losing its
 implicit memory account IDs; root persistence does not make those IDs durable.
-The [ticket provider owner](../sqlite-ticket-provider/SKILL.md) defines this boundary.
+The [ticket provider owner](https://github.com/greenpau/go-authcrunch-sqlite/tree/main/ticket) defines this boundary.
 
 Preserve spent credentials until no descendant remains live. Restoring only
 current refresh hashes or clearing replay history at restart is a security bug.
@@ -186,7 +186,7 @@ configuration. Their runtime handles remain borrowed and are never configured
 with root state. A fresh SQLite handle retains its fresh proof epoch, so restored
 refresh sessions cannot renew old identity evidence. Account-file durability does
 not imply continuity of authentication proofs. See the
-[SQLite identity-store contract](../sqlite-identity-store/SKILL.md) for supported
+[SQLite identity-store contract](https://github.com/greenpau/go-authcrunch-sqlite/tree/main/identitystore) for supported
 consumers and root construction/ownership validation.
 
 Local identity files remain the source of current account status and credential
@@ -229,9 +229,9 @@ parser in root TLS consumers and the actual `authdb` executable fixture.
   session/profile, native refresh, OIDC consent/code/access/refresh and replay;
   interrupted commit recovery, failed final login commits, and failed construction
   releasing exclusive ownership.
-- `server_refresh_store_e2e_test.go`: real TLS managed-refresh continuity, replay
-  and logout after replacement, whole-component removal with state retained,
-  loaded trust changes, partial multi-store activation and actual COMMIT failure.
+- [SQLite integration tests](https://github.com/greenpau/go-authcrunch-sqlite/tree/main/integration):
+  TLS managed-refresh continuity, replay and logout after replacement, component
+  removal, trust changes, partial activation and actual COMMIT failure.
 - `pkg/authn/token_refresh_managed_e2e_test.go`: standalone caller-owned durable
   epochs across removal/reintroduction; root replacement is not an OS restart.
 - `cmd/authdb/persistent_state_e2e_test.go`: built executable, real browser login,

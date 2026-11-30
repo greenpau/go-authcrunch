@@ -87,6 +87,18 @@ func openAPIJourneyResponse(t *testing.T, issuer string, target *url.URL, method
 	}
 }
 
+func testOpenAPIAdminUserJourney(t *testing.T) {
+	f := newOpenAPIPortalFixture(t, "/auth", "enable admin api", true)
+	admin := f.login(t, "keyadmin")
+	const path = "/api/server/user"
+	target, err := url.Parse(f.base + f.mount + path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	headers, body := f.request(t, http.MethodPost, path, admin, `{"realm":"local","operation":"info","user":{"username":"keymember","email":"keymember@example.test"}}`, http.StatusOK)
+	openAPIJourneyResponse(t, f.base+f.mount, target, http.MethodPost, http.StatusOK, headers, body)
+}
+
 func TestE2EOpenAPIContractNativeJourneys(t *testing.T) {
 	for _, tc := range []struct {
 		name string
@@ -95,22 +107,11 @@ func TestE2EOpenAPIContractNativeJourneys(t *testing.T) {
 		{"legacy_profile_capabilities", TestE2EProfileLegacyStoreDashboard},
 		{"declared_profile_capabilities", TestE2EProfileDeclaredCapabilities},
 		{"password_only_profile_capabilities", TestE2EProfilePasswordOnlyCapabilities},
-		{"sqlite_profile_verifier_failure", TestE2ESQLiteProfileInvalidStoredPassword},
-		{"sqlite_profile_timeout", TestE2ESQLiteProfileStorageTimeout},
-		{"sqlite_profile", TestE2ESQLiteProfileAndAdministration},
-		{"sqlite_admin_lifecycle", TestE2ESQLiteAdminLifecycle},
-		{"sqlite_capabilities", TestE2ESQLiteCapabilitiesDisabledAndUnavailable},
-		{"sqlite_commit_failure", TestE2ESQLiteProfileCommitFailure},
-		{"sqlite_documents_uncertainty", TestE2ESQLiteDocumentsOuterCommitUncertainty},
-		{"sqlite_documents_callback_expiry", TestE2ESQLiteDocumentsExpiredCallbackLock},
-		{"sqlite_documents_queued_quarantine", TestE2ESQLiteDocumentsQueuedQuarantine},
-		{"sqlite_documents", func(t *testing.T) {
-			f, _ := newSQLiteDocumentsE2E(t, "/auth")
-			runDocumentsAuthorizationPersistenceAndIdentity(t, f)
-		}},
+		{"admin_user", testOpenAPIAdminUserJourney},
 		{"documents", TestE2EDocumentsAuthorizationPersistenceAndIdentity},
 		{"documents_rejections", TestE2EDocumentsRequestBoundariesAndReset},
 		{"documents_reset_confirmation", TestE2EDocumentsResetConfirmationBinding},
+		{"documents_uncertainty", TestE2EDocumentsOuterCommitUncertainty},
 		{"documents_in_flight", TestE2EDocumentsRevalidatesAfterBodyRead},
 		{"documents_public_points", TestE2EDocumentsPublicPointEncoding},
 		{"oidc_consent", TestE2EOIDCProviderBrowserConsent},

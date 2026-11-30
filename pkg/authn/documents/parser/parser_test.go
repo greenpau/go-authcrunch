@@ -40,7 +40,7 @@ func storageDirectives(lines ...[]string) []string {
 	return result
 }
 func TestDocumentsDirectives(t *testing.T) {
-	storage := storageDirectives([]string{"database", "/private/documents.db"}, []string{"public", "origin", "https://portal.example.test"}, []string{"base", "path", "/auth"}, []string{"realms", "local"})
+	storage := storageDirectives([]string{"store", "vault"}, []string{"public", "origin", "https://portal.example.test"}, []string{"base", "path", "/auth"}, []string{"realms", "local"})
 	for _, input := range [][]string{nil, storage, directives([]string{"disable", "documents", "api"})} {
 		c, err := parser.NewDocumentsAPIConfigFromDirectives(input)
 		if err != nil || c == nil || c.Enabled {
@@ -57,7 +57,7 @@ func TestDocumentsDirectives(t *testing.T) {
 	if err != nil || !reflect.DeepEqual(c, r) {
 		t.Fatal("directive order changed configuration")
 	}
-	for _, extra := range [][]string{{"public", "origin", "https://another.test"}, {"database", "/other"}, {"realms", "other"}, {"max", "file", "bytes", "-1"}, {"max", "file", "bytes", "1.5"}, {"max_file_bytes", "42"}, {"enabled", "true"}, {"unsupported", "42"}, {"base", "path"}} {
+	for _, extra := range [][]string{{"public", "origin", "https://another.test"}, {"store", "other"}, {"realms", "other"}, {"max", "file", "bytes", "-1"}, {"max", "file", "bytes", "1.5"}, {"max_file_bytes", "42"}, {"enabled", "true"}, {"unsupported", "42"}, {"base", "path"}} {
 		if got, err := parser.NewDocumentsAPIConfigFromDirectives(append(append([]string(nil), base...), storageDirectives(extra)...)); err == nil || got != nil {
 			t.Fatal("invalid directive accepted")
 		}
@@ -83,7 +83,7 @@ func TestDocumentsDirectives(t *testing.T) {
 func ExampleNewDocumentsAPIConfigFromDirectives() {
 	config, err := parser.NewDocumentsAPIConfigFromDirectives([]string{
 		cfgutil.EncodeArgs([]string{"enable", "documents", "api"}),
-		cfgutil.EncodeArgs([]string{"documents", "api", "database", "/private/documents.db"}),
+		cfgutil.EncodeArgs([]string{"documents", "api", "store", "vault"}),
 		cfgutil.EncodeArgs([]string{"documents", "api", "public", "origin", "https://portal.example.test"}),
 		cfgutil.EncodeArgs([]string{"documents", "api", "base", "path", "/auth"}),
 		cfgutil.EncodeArgs([]string{"documents", "api", "realms", "local"}),
@@ -110,7 +110,7 @@ func TestDocumentsNamedStoreDirectives(t *testing.T) {
 	}
 	base := append(directives([]string{"enable", "documents", "api"}), storage...)
 	settings, err = parser.NewDocumentsAPIConfigFromDirectives(base)
-	if err != nil || !settings.Enabled || settings.Storage.Store != "vault" || settings.Storage.Database != "" || settings.Storage.BasePath != "/auth" {
+	if err != nil || !settings.Enabled || settings.Storage.Store != "vault" || settings.Storage.BasePath != "/auth" {
 		t.Fatal("the named backend did not inherit portal validation", err)
 	}
 	for _, other := range [][]string{{"store", "other"}, {"database", "/private/documents.db"}} {
@@ -136,8 +136,8 @@ func TestDocumentsDirectiveKeywordTokens(t *testing.T) {
 			}
 		})
 	}
-	settings, err := parser.NewDocumentsAPIConfigFromDirectives(storageDirectives([]string{"database", "/private/path with spaces/documents.db"}))
-	if err != nil || settings.Storage.Database != "/private/path with spaces/documents.db" {
+	settings, err := parser.NewDocumentsAPIConfigFromDirectives(storageDirectives([]string{"store", "vault with spaces"}))
+	if err != nil || settings.Storage.Store != "vault with spaces" {
 		t.Fatal("quoted value with spaces rejected", err)
 	}
 }

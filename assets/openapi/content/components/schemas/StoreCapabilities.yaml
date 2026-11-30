@@ -37,4 +37,3 @@ properties:
 x-source-files:
 - pkg/identity/store_capabilities.go
 - pkg/ids/local/capabilities.go
-- plugins/identity-stores/sqlite/profile.go

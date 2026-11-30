@@ -102,7 +102,7 @@ func TestNativeMessagingConfiguration(t *testing.T) {
 	if err := json.Unmarshal(raw, &restored); err != nil {
 		t.Fatal(err)
 	}
-	queue := &injectedTestProvider{kind: "sqlite"}
+	queue := &injectedTestProvider{kind: "fixture"}
 	if err := restored.AddProvider("queue", queue); err != nil {
 		t.Fatal(err)
 	}

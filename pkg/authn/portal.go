@@ -97,7 +97,7 @@ type Portal struct {
 // PortalParameters are input parameters for NewPortal.
 type PortalParameters struct {
 	// DocumentsFactory opens a fresh, portal-owned backend for the selected
-	// named Documents store. SQLite configurations leave it nil.
+	// named Documents store. Leave it nil when Documents is disabled.
 	DocumentsFactory documents.Factory `json:"-" xml:"-" yaml:"-"`
 	// RefreshStore is borrowed. Selected portals remain pending until successful
 	// ConfigurePersistentState before publication; no memory fallback is created.
@@ -127,7 +127,7 @@ func NewPortal(params PortalParameters) (*Portal, error) {
 	if err := params.Config.Validate(); err != nil {
 		return nil, errors.ErrNewPortal.WithArgs(err)
 	}
-	if selectedDocumentsStore(params.Config) != (params.DocumentsFactory != nil) {
+	if (params.Config.API != nil && params.Config.API.DocumentsEnabled) != (params.DocumentsFactory != nil) {
 		return nil, fmt.Errorf("selected documents store requires its runtime factory")
 	}
 	var accessSigner *kms.AccessSignerBinding

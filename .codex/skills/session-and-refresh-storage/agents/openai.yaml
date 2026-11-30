@@ -1,4 +1,4 @@
 interface:
   display_name: "Session and Refresh Storage"
-  short_description: "SQLite refresh generations, migration and rotation"
-  default_prompt: "Use $session-and-refresh-storage to maintain SQLite managed views, public parsing, transactional migration, durable replay and portal/engine consumer boundaries."
+  short_description: "Managed refresh generations, durability, replay and rotation"
+  default_prompt: "Use $session-and-refresh-storage to maintain portable store contracts, managed generation views, replay and rotation."

@@ -18,7 +18,7 @@ post:
     null or non-string email values return HTTP 400.
     Add/reset returns a generated password. Application failures may be HTTP 200 with status=failure.
     Unknown operation names return 400; backend failures are generally status=failure with HTTP 200; info
-    lookup failures use HTTP 500. Unknown realms return HTTP 404. Unsupported declared operations return 501 with code unsupported_capability. SQLite supports atomic additive/replacement roles but not stored challenge-rule replacement. Unlike the profile replacement
+    lookup failures use HTTP 500. Unknown realms return HTTP 404. Unsupported declared operations return 501 with code unsupported_capability. Unlike the profile replacement
     operation, admin overwrite_auth_challenges requires a nonempty array.
 
 

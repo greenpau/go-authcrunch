@@ -2,8 +2,8 @@
 
 Read this contract when selecting a borrowed refresh backend or changing root,
 standalone portal, generation and recovery behavior. The
-[SQLite owner](../../session-and-refresh-storage/SKILL.md) defines its physical
-storage, migration and transaction rules. Ordinary `Store` injection into a
+[SQLite refresh store](https://github.com/greenpau/go-authcrunch-sqlite/tree/main/refreshstore)
+defines its physical storage, migration and transaction rules. Ordinary `Store` injection into a
 standalone `Manager` remains available without this portal lifecycle.
 
 ## Configuration and public boundary
@@ -19,8 +19,8 @@ module registry, block parser or placeholder expansion is supplied by this API.
 For each root declaration:
 
 1. Parse and validate the backend's configuration without opening it. For SQLite,
-   use `sqlite/parser.NewSQLiteRefreshStorageConfigFromDirectives` or
-   `sqlite.Config.Validate`; valid duration spellings normalize before hashing.
+   use `refreshstore/parser.NewSQLiteRefreshStorageConfigFromDirectives` or
+   `refreshstore.Config.Validate`; valid duration spellings normalize before hashing.
 2. Derive `tokenrefresh.NewExternalStoreConfig(name, kind, maxSessions,
    maxRotations, normalizedConfig)` and add it to `Config.ExternalRefreshStores`.
    The descriptor contains only name, kind, lowercase SHA-256 config digest and
@@ -160,10 +160,10 @@ These tests define required coverage; a source map is not a test-run result.
 | Public single-word selection, disabled/duplicate/malformed rejection and native round trip | `pkg/authn/token_refresh/parser/managed_test.go` |
 | Pending/failed portal admission, OP/direct guards, one manager, no duplicate snapshot, concurrent identity initialization | `pkg/authn/token_refresh_managed_test.go` |
 | Joined uncertainty through provider/cross-device issuance and access-only form/callback replacement, with ordinary-invalid controls | `TestManagedRefreshHTTPUncertaintyPrecedence`, `TestManagedRefreshAccessOnlyReplacementUncertainty`, `TestManagedRefreshCallbackReplacementUncertainty` |
-| Real TLS/SQLite standalone continuity and caller-owned epoch through complete omission | `TestE2EManagedRefreshStandaloneCallerEpoch` |
+| Standalone TLS continuity and caller-owned epoch through complete omission | `TestE2EManagedRefreshStandaloneCallerEpoch` and [the SQLite standalone consumer](https://github.com/greenpau/go-authcrunch-sqlite/blob/main/integration/standalone_refresh_store_e2e_test.go) |
 | Pure root selection and runtime readiness before resource acquisition | `server_refresh_store_test.go` |
-| Real root TLS, selected signing/policy, same-config replacement, replay/logout, full removal, loaded trust, partial activation and actual form COMMIT failure | `server_refresh_store_e2e_test.go` |
-| Transactional migration, exact maximum legacy record, old-reader barrier, immutable generation, global capacity and real driver uncertainty | SQLite `migration_test.go`, `managed_test.go` and `store_test.go` |
+| Real root TLS, selected signing/policy, same-config replacement, replay/logout, full removal, loaded trust, partial activation and actual form COMMIT failure | [External SQLite consumer tests](https://github.com/greenpau/go-authcrunch-sqlite/tree/main/integration) |
+| Transactional migration, exact maximum legacy record, old-reader barrier, immutable generation, global capacity and real driver uncertainty | [SQLite refresh backend tests](https://github.com/greenpau/go-authcrunch-sqlite/tree/main/refreshstore) |
 
 Root TLS fixtures replace runtime/SQLite handles and reopen identity state while
 retaining one TLS listener; do not describe them as OS-process restarts. Separate

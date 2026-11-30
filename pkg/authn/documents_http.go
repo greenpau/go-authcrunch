@@ -27,11 +27,11 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/greenpau/go-authcrunch/internal/sqlitedb"
 	"github.com/greenpau/go-authcrunch/pkg/authn/documents"
 	"github.com/greenpau/go-authcrunch/pkg/authn/enums/role"
 	"github.com/greenpau/go-authcrunch/pkg/identity"
 	"github.com/greenpau/go-authcrunch/pkg/requests"
+	"github.com/greenpau/go-authcrunch/pkg/storage"
 )
 
 const documentsJSONLimit = 64 << 10
@@ -116,12 +116,12 @@ func parseDocumentsPayload(command documentsCommand, body []byte) (documentsComm
 }
 
 func documentsCommitUncertain(err error) bool {
-	return errors.Is(err, documents.ErrCommitUncertain) || errors.Is(err, sqlitedb.ErrCommitUncertain)
+	return errors.Is(err, storage.ErrCommitUncertain)
 }
 
 func documentsStatus(err error) int {
 	switch {
-	case documentsCommitUncertain(err), errors.Is(err, documents.ErrUnavailable), errors.Is(err, sqlitedb.ErrUnavailable):
+	case documentsCommitUncertain(err), errors.Is(err, storage.ErrUnavailable):
 		// A joined authorization error must not hide a potentially committed write.
 		return http.StatusServiceUnavailable
 	case errors.Is(err, documents.ErrInvalid):

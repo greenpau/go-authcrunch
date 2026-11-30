@@ -284,41 +284,9 @@ func adjacentDiagnostic(logger *zap.Logger) {
 }
 '''
 
-HASH_FIXTURE = '''package sqlite
+HASH_FIXTURE = '''package fixture
 
-import (
-    "crypto/sha256"
-    "encoding/json"
-
-    "golang.org/x/crypto/bcrypt"
-)
-
-type Account struct { Username string `json:"username"` }
-type Store struct{}
-
-func HashPassword(password string) ([]byte, error) {
-    return bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
-}
-
-func (s *Store) Create(password string) {
-    hash, _ := HashPassword(password)
-    account := &Account{Username: "alice"}
-    s.CreateEnrollment(account, hash)
-    s.createAlternateFingerprint(account, hash)
-}
-
-func (s *Store) CreateEnrollment(input *Account, hash []byte) {
-    canonical, _ := json.Marshal(input)
-    fingerprint := sha256.Sum256(append(canonical, hash...)) // weak-exempt: enrollment-fingerprint
-    _ = fingerprint
-    otherHash := hash
-    _ = sha256.Sum256(append(canonical, otherHash...)) // weak-retain: nearby-expression
-}
-
-func (s *Store) createAlternateFingerprint(input *Account, hash []byte) {
-    canonical, _ := json.Marshal(input)
-    _ = sha256.Sum256(append(canonical, hash...)) // weak-retain: other-method
-}
+import "crypto/sha256"
 
 func directPasswordHash(password string) {
     _ = sha256.Sum256([]byte(password)) // weak-retain: direct-password-hash
@@ -335,7 +303,7 @@ FIXTURES = {
                               .replace("// retain:", "// exempt:"),
     "pkg/acl/rule_extra.go": ADJACENT_FIXTURE,
     "nested/pkg/acl/rule.go": FIXTURE,
-    "plugins/identity-stores/sqlite/store.go": HASH_FIXTURE,
+    "hash.go": HASH_FIXTURE,
 }
 
 
@@ -384,13 +352,11 @@ def main():
     # Use the same dependencies as the library, without changing its manifests.
     module = (REPO / "go.mod").read_text()
     zap_version = re.search(r"go\.uber\.org/zap (v\S+)", module).group(1)
-    crypto_version = re.search(r"golang\.org/x/crypto (v\S+)", module).group(1)
     go_version = re.search(r"(?m)^go (\S+)", module).group(1)
     (root / "go.mod").write_text(
         f"module github.com/greenpau/go-authcrunch\n\ngo {go_version}\n\n"
         "require (\n"
         f"\tgo.uber.org/zap {zap_version}\n"
-        f"\tgolang.org/x/crypto {crypto_version}\n"
         ")\n")
     run(["go", "mod", "tidy"], root)
     run(["gofmt", "-w", *FIXTURES], root)
@@ -398,7 +364,7 @@ def main():
         kind: {(name, line) for name in FIXTURES
                for line, text in enumerate((root / name).read_text().splitlines(), 1)
                if f"// {kind}:" in text}
-        for kind in ("exempt", "retain", "injection", "weak-exempt", "weak-retain")
+        for kind in ("exempt", "retain", "injection", "weak-retain")
     }
     output = root / ".coverage" / "scan"
     env = {**os.environ, "CODEQL": codeql, "CODEQL_OUTPUT_DIR": str(output)}
@@ -420,11 +386,11 @@ def main():
     if baseline.get(CLEAR_TEXT_RULE, set()) != expected["retain"] | expected["exempt"]:
         raise AssertionError(f"Upstream clear-text query did not cover the fixture: {baseline}")
     if (baseline.get(WEAK_HASH_RULE, set()) !=
-            expected["weak-retain"] | expected["weak-exempt"]):
+            expected["weak-retain"]):
         raise AssertionError(f"Upstream weak-hash query did not cover the fixture: {baseline}")
     if rule_ids(output / "results.sarif") != rule_ids(output / "upstream.sarif"):
         raise AssertionError("Configured scan must retain every default rule ID")
-    replaced = {CLEAR_TEXT_RULE, WEAK_HASH_RULE}
+    replaced = {CLEAR_TEXT_RULE}
     if ({key: value for key, value in filtered.items() if key not in replaced} !=
             {key: value for key, value in baseline.items() if key not in replaced}):
         raise AssertionError("The exception changed results from another default query")
@@ -441,8 +407,7 @@ def main():
         raise AssertionError("Debug, structured and ACL logging must remain subject to log injection")
     print(f"PASS: {len(expected['exempt'])} debug/realm/error/user/claims/ACL cases excepted; "
           f"{len(expected['retain'])} other logging cases retained; "
-          f"{len(expected['weak-exempt'])} enrollment fingerprints excepted; "
-          f"{len(expected['weak-retain'])} other weak password hashes retained; all default "
+          f"{len(expected['weak-retain'])} weak password hashes retained; all default "
           "rules and explicitly selected debug/realm/error/user/claims/ACL log injection retained.")
 
 

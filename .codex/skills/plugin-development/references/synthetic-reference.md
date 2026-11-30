@@ -10,36 +10,13 @@ executable examples and fixtures for their shared contracts.
 Use `plugins/<category>/<name>` for in-repository plugin implementations.
 Categories use lowercase hyphenated slugs matching the
 [catalog anchors](plugin-categories.md), plus `secrets`; choose a concise backend
-name such as `sqlite`. The bound-record secrets reference lives at
-`plugins/secrets/sqlite`; its [owner](../../secrets-plugins/SKILL.md) defines
-retrieval and consumer adoption.
+name that describes the implementation. The in-tree references for claims
+enrichment, local PS256 signing, and HTTP JSON external authorization use
+`plugins/claims-enrichment/static`, `plugins/cryptographic-signing/rsapss`
+and `plugins/external-authorization/httpjson`. The corresponding feature
+skills define their core APIs and consumer acceptance.
 
-The claims-enrichment reference is implemented at `plugins/claims-enrichment/static`;
-its [owner](../../claims-enrichment/SKILL.md) defines APIs and acceptance. The
-local PS256 signer is implemented at `plugins/cryptographic-signing/rsapss`; its
-[owner](../../cryptographic-signing/SKILL.md) defines the refresh-engine consumer
-and core verification boundaries. The HTTP JSON authorizer is implemented at
-`plugins/external-authorization/httpjson`; its
-[owner](../../external-authorization/SKILL.md) defines decision and enforcement
-contracts. The SQLite refresh store is implemented at
-`plugins/session-and-refresh-storage/sqlite`; its
-[owner](../../session-and-refresh-storage/SKILL.md) defines local database durability,
-atomic operations, managed generation/migration rules, and public refresh-engine
-and portal composition. The SQLite API-key authenticator at
-`plugins/credential-authenticators/sqlite` has real gatekeeper composition; its
-[owner](../../credential-authenticators/SKILL.md) defines freshness and revocation.
-The SQLite password store at `plugins/identity-stores/sqlite` is owned by
-[sqlite-identity-store](../../sqlite-identity-store/SKILL.md).
-The SQLite outbox at `plugins/messaging/sqlite` is owned by
-[sqlite-messaging](../../sqlite-messaging/SKILL.md).
-The SQLite enrollment workflow at `plugins/registration-workflows/sqlite` is
-owned by [sqlite-registration](../../sqlite-registration/SKILL.md).
-The SQLite ticket identity provider at `plugins/identity-providers/sqlite` is
-owned by [sqlite-ticket-provider](../../sqlite-ticket-provider/SKILL.md).
-The SQLite OAuth login store at `plugins/oauth-login-storage/sqlite` implements
-`oauth.LoginStore` and root injection; the
-[OAuth owner](../../oauth-identity-provider/references/login-storage.md) specifies
-atomic claims, the local-filesystem limit and public two-runtime acceptance.
+Production SQLite references live in the [SQLite backend module](https://github.com/greenpau/go-authcrunch-sqlite).
 Other category paths remain layout contracts
 until implemented. A path in this guide is
 not proof that a plugin, constructor, parser, or category integration is present.
@@ -50,8 +27,8 @@ A documentation-only task records the contract without claiming implementation.
 
 ```text
 plugins/
-    secrets/
-        sqlite/
+    claims-enrichment/
+        static/
             doc.go
             config.go
             client.go

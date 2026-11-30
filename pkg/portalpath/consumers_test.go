@@ -15,8 +15,6 @@
 package portalpath_test
 
 import (
-	"os"
-	"path/filepath"
 	"strings"
 	"testing"
 
@@ -27,10 +25,6 @@ import (
 	"github.com/greenpau/go-authcrunch/pkg/httpserver"
 	"github.com/greenpau/go-authcrunch/pkg/oidc"
 	cfgutil "github.com/greenpau/go-authcrunch/pkg/util/cfg"
-	tickets "github.com/greenpau/go-authcrunch/plugins/identity-providers/sqlite"
-	ticketparser "github.com/greenpau/go-authcrunch/plugins/identity-providers/sqlite/parser"
-	registration "github.com/greenpau/go-authcrunch/plugins/registration-workflows/sqlite"
-	registrationparser "github.com/greenpau/go-authcrunch/plugins/registration-workflows/sqlite/parser"
 )
 
 func testOIDCMount(mount string) *oidc.Config {
@@ -38,22 +32,19 @@ func testOIDCMount(mount string) *oidc.Config {
 }
 
 func TestPortalMountConsumers(t *testing.T) {
-	database := filepath.Join(t.TempDir(), "not-opened.db")
 	cases := append(mountCases(t), mountCase{"/équipe", true}, mountCase{"/neutral;parameter", true})
 	for _, tc := range cases {
 		t.Run(tc.path, func(t *testing.T) {
 			refresh := &authn.TokenRefreshConfig{Enabled: true, PublicOrigin: "https://auth.example.test", BasePath: tc.path, Realms: []string{"local"}}
-			ticket := &tickets.Config{Name: "tickets", Realm: "login", Path: database, PublicOrigin: "https://auth.example.test", IssuerURL: "https://issuer.example.test/login", BasePath: tc.path}
-			registry := &registration.Config{Name: "enroll", IdentityStore: "accounts", Realm: "login", EmailProvider: "mail", Path: database, PublicOrigin: "https://auth.example.test", BasePath: tc.path}
 			consumers := map[string]func() error{
 				"standalone HTTP": func() error {
 					return (&httpserver.Config{InsecureHTTP: true, Portals: []httpserver.PortalRoute{{Name: "portal", Path: tc.path}}}).Validate()
 				},
 				"documents typed": func() error {
-					return (&documents.Config{Database: database, PublicOrigin: "https://auth.example.test", BasePath: tc.path, Realms: []string{"local"}}).Validate()
+					return (&documents.Config{Store: "vault", PublicOrigin: "https://auth.example.test", BasePath: tc.path, Realms: []string{"local"}}).Validate()
 				},
 				"documents parser": func() error {
-					_, err := documentsparser.NewDocumentsAPIConfigFromDirectives([]string{"enable documents api", cfgutil.EncodeArgs([]string{"documents", "api", "database", database}), "documents api public origin https://auth.example.test", "documents api realms local", cfgutil.EncodeArgs([]string{"documents", "api", "base", "path", tc.path})})
+					_, err := documentsparser.NewDocumentsAPIConfigFromDirectives([]string{"enable documents api", cfgutil.EncodeArgs([]string{"documents", "api", "store", "vault"}), "documents api public origin https://auth.example.test", "documents api realms local", cfgutil.EncodeArgs([]string{"documents", "api", "base", "path", tc.path})})
 					return err
 				},
 				"refresh typed": refresh.Validate,
@@ -65,22 +56,10 @@ func TestPortalMountConsumers(t *testing.T) {
 				"portal OP typed": func() error {
 					return (&authn.PortalConfig{Name: "portal", OIDCProvider: testOIDCMount(tc.path)}).Validate()
 				},
-				"ticket typed": ticket.Validate,
-				"ticket parser": func() error {
-					_, err := ticketparser.NewSQLiteTicketProviderConfigFromDirectives([]string{"name tickets", "realm login", cfgutil.EncodeArgs([]string{"path", database}), "public_origin https://auth.example.test", "issuer_url https://issuer.example.test/login", cfgutil.EncodeArgs([]string{"base_path", tc.path})})
-					return err
-				},
-				"registration typed": registry.Validate,
-				"registration parser": func() error {
-					_, err := registrationparser.NewSQLiteRegistrationConfigFromDirectives([]string{"name enroll", "identity_store accounts", "realm login", "email_provider mail", cfgutil.EncodeArgs([]string{"path", database}), "public_origin https://auth.example.test", cfgutil.EncodeArgs([]string{"base_path", tc.path})})
-					return err
-				},
 			}
 			for name, validate := range consumers {
 				t.Run(name, func(t *testing.T) {
-					// SQLite's existing simple-segment language also rejects dotted
-					// lookalikes such as TEAM-.well-known; generic mounts allow them.
-					rejected := tc.reserved || ((strings.HasPrefix(name, "ticket") || strings.HasPrefix(name, "registration")) && strings.Contains(tc.path, "."))
+					rejected := tc.reserved
 					if err := validate(); (err != nil) != rejected {
 						t.Fatalf("rejected=%t, validation error=%v", rejected, err)
 					}
@@ -88,9 +67,7 @@ func TestPortalMountConsumers(t *testing.T) {
 			}
 		})
 	}
-	if _, err := os.Stat(database); !os.IsNotExist(err) {
-		t.Fatal("pure mount validation opened backend storage")
-	}
+
 }
 
 func TestPortalMountConsumerBoundaries(t *testing.T) {
@@ -107,22 +84,5 @@ func TestPortalMountConsumerBoundaries(t *testing.T) {
 	c := &authn.TokenRefreshConfig{Enabled: true, PublicOrigin: "https://auth.example.test", Realms: []string{"local"}, BasePath: "/neutral;parameter"}
 	if c.Validate() == nil {
 		t.Fatal("refresh accepted a path that changes browser cookie scope")
-	}
-	database := filepath.Join(t.TempDir(), "unused.db")
-	for _, mount := range []string{"/équipe", "/" + strings.Repeat("a", 512)} {
-		if (&tickets.Config{Name: "tickets", Realm: "login", Path: database, PublicOrigin: "https://auth.example.test", IssuerURL: "https://issuer.example.test/login", BasePath: mount}).Validate() == nil {
-			t.Fatal("ticket lost stricter segment/length rules")
-		}
-		if (&registration.Config{Name: "enroll", IdentityStore: "accounts", Realm: "login", EmailProvider: "mail", Path: database, PublicOrigin: "https://auth.example.test", BasePath: mount}).Validate() == nil {
-			t.Fatal("registration lost stricter segment/length rules")
-		}
-	}
-	ticket := &tickets.Config{Name: "tickets", Realm: "login", Path: database, PublicOrigin: "https://auth.example.test", IssuerURL: "https://issuer.example.test/login"}
-	if ticket.Validate() != nil || ticket.BasePath != "/auth" {
-		t.Fatal("ticket default mount changed")
-	}
-	registry := &registration.Config{Name: "enroll", IdentityStore: "accounts", Realm: "login", EmailProvider: "mail", Path: database, PublicOrigin: "https://auth.example.test"}
-	if registry.Validate() != nil || registry.BasePath != "/auth" {
-		t.Fatal("registration default mount changed")
 	}
 }

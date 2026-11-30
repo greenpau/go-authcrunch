@@ -22,10 +22,11 @@ import (
 	"net/url"
 	"strconv"
 	"strings"
+	"unicode"
+	"unicode/utf8"
 
 	"golang.org/x/net/idna"
 
-	"github.com/greenpau/go-authcrunch/internal/sqlitedb"
 	"github.com/greenpau/go-authcrunch/pkg/portalpath"
 )
 
@@ -33,12 +34,9 @@ import (
 // document has one chunk containing a 16-byte AES-GCM authentication tag.
 const ChunkSize = 1 << 20
 
-// Config selects a durable, portal-bound encrypted document store. Portal API
-// enablement is separate. Database selects SQLite and requires an owner-only
-// parent directory and mode 0600 for an existing file. Store selects a named
-// external factory.
+// Config selects a named encrypted document store and binds it to the portal
+// origin and mount. The host supplies its factory. Portal API enablement is separate.
 type Config struct {
-	Database         string   `json:"database,omitempty" xml:"database,omitempty" yaml:"database,omitempty"`
 	Store            string   `json:"store,omitempty" xml:"store,omitempty" yaml:"store,omitempty"`
 	PublicOrigin     string   `json:"public_origin,omitempty" xml:"public_origin,omitempty" yaml:"public_origin,omitempty"`
 	BasePath         string   `json:"base_path,omitempty" xml:"base_path,omitempty" yaml:"base_path,omitempty"`
@@ -59,15 +57,7 @@ var ErrConfig = errors.New("invalid documents configuration")
 // Validate installs defaults and validates storage settings without IO. Byte
 // quotas count ciphertext, including authentication tags and unfinished uploads.
 func (c *Config) Validate() error {
-	if c == nil {
-		return ErrConfig
-	}
-	if c.Store == "" {
-		timeout := "5s"
-		if sqlitedb.Normalize(&c.Database, &timeout) != nil {
-			return ErrConfig
-		}
-	} else if c.Database != "" || !sqlitedb.ValidText(c.Store, 128) {
+	if c == nil || !validText(c.Store, 128) {
 		return ErrConfig
 	}
 	if !validPublicOrigin(c.PublicOrigin) {
@@ -76,7 +66,7 @@ func (c *Config) Validate() error {
 	if c.BasePath == "" {
 		c.BasePath = "/"
 	}
-	if !sqlitedb.ValidText(c.BasePath, 2048) || portalpath.Validate(c.BasePath) != nil {
+	if !validText(c.BasePath, 2048) || portalpath.Validate(c.BasePath) != nil {
 		return ErrConfig
 	}
 	if len(c.Realms) == 0 || len(c.Realms) > 64 {
@@ -84,7 +74,7 @@ func (c *Config) Validate() error {
 	}
 	seen := make(map[string]bool)
 	for _, realm := range c.Realms {
-		if !sqlitedb.ValidText(realm, 128) || seen[realm] {
+		if !validText(realm, 128) || seen[realm] {
 			return ErrConfig
 		}
 		seen[realm] = true
@@ -119,12 +109,17 @@ func (c *Config) Validate() error {
 	return nil
 }
 
+func validText(value string, limit int) bool {
+	return value != "" && len(value) <= limit && utf8.ValidString(value) &&
+		strings.TrimSpace(value) == value && !strings.ContainsFunc(value, unicode.IsControl)
+}
+
 // Require an already serialized HTTPS origin. Browser URL parsing rewrites
 // Unicode domains, numeric IP aliases, IPv6 spellings and ports; persisting one
-// of those aliases would bind the database to an origin no browser can send.
+// of those aliases would bind the store to an origin no browser can send.
 // Reject instead of rewriting because this value is a permanent store binding.
 func validPublicOrigin(value string) bool {
-	if !sqlitedb.ValidText(value, 2048) || strings.ContainsAny(value, "\\%?#\r\n\t ") {
+	if !validText(value, 2048) || strings.ContainsAny(value, "\\%?#\r\n\t ") {
 		return false
 	}
 	u, err := url.Parse(value)

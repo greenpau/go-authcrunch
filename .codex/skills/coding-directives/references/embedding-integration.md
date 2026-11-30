@@ -19,7 +19,7 @@ that a downstream configuration language already recognizes a directive.
 | `oauth application <nickname>` | `pkg/oidc/parser.NewOAuthApplicationConfigFromDirectives(header, statements, persisted)` | `Config.AddOAuthApplication` |
 | OIDC provider body | `pkg/oidc/parser.NewOIDCProviderConfigFromDirectives(statements, applications)` | `PortalConfig.ConfigureOIDCProvider`; root `Config.ConfigureOIDCProvider` resolves registered applications through this parser |
 | `token refresh` body | `pkg/authn/token_refresh/parser.NewTokenRefreshConfigFromDirectives(statements)` | `PortalConfig.RefreshTokens`; optional `store NAME` selects a prepared managed binding |
-| SQLite refresh backend body | `plugins/session-and-refresh-storage/sqlite/parser.NewSQLiteRefreshStorageConfigFromDirectives(statements)` | Normalize backend configuration before deriving `tokenrefresh.ExternalStoreConfig` and opening its host-owned runtime |
+| SQLite refresh backend body | [SQLite backend parser](https://github.com/greenpau/go-authcrunch-sqlite/tree/main/refreshstore/parser) | Normalize backend configuration before deriving `tokenrefresh.ExternalStoreConfig` and opening its host-owned runtime |
 | Cross-device login statements | `pkg/authn/cross_device/parser.NewCrossDeviceLoginConfigFromDirectives(statements)` | `PortalConfig.CrossDeviceLogin` |
 | Admin API statements | `pkg/authn/admin_api/parser.NewAdminAPIConfigFromDirectives(statements)` | `PortalConfig.ConfigureAdminAPI` preserves profile API configuration |
 | Complete `cookie ...` statements | `pkg/authn/cookie/parser.NewCookieConfigFromDirectives(statements)` | `PortalConfig.ConfigureCookies` |
@@ -67,7 +67,7 @@ checks metadata/readiness before resource acquisition. The root does not mutate
 or close borrowed workflows. Backend constructors and the host own exact account
 and messaging handle correspondence and deployment origin/mount alignment.
 The descriptor participates in persistent configuration binding. The
-[registration owner](../../sqlite-registration/SKILL.md) defines signup metadata,
+[registration owner](https://github.com/greenpau/go-authcrunch-sqlite/tree/main/registration) defines signup metadata,
 legacy defaults, confirmation and post-registration navigation.
 
 For external identity providers, derive `idp.NewExternalIdentityProviderConfig`
@@ -83,7 +83,7 @@ configuration in the normalized descriptor. The
 defines early checks, store ownership and failure disposal. Unknown
 provider selections and name/realm collisions fail pure root preflight. Omitted
 portal backend selections include external providers; explicit selections do not
-expand. See the [ticket provider owner](../../sqlite-ticket-provider/SKILL.md) for
+expand. See the [ticket provider owner](https://github.com/greenpau/go-authcrunch-sqlite/tree/main/ticket) for
 trusted issuance, transient implicit identities and pending-ticket durability.
 
 The root completes attachment wiring for owned and explicitly opted backends,
@@ -172,10 +172,10 @@ purposes, private export opt-in, browser refresh/logout, and volatile state loss
 on root replacement with persistence omitted.
 `server_persistent_state_e2e_test.go` covers opt-in durable state, configuration
 changes, removed/reintroduced policies, and replay protection after replacement.
-`server_refresh_store_e2e_test.go` and
-`pkg/authn/token_refresh_managed_e2e_test.go` cover selected-store root/standalone
-publication, complete removal with state retained, replay/logout, trust changes
-and partial activation without claiming cross-database atomicity.
+`pkg/authn/token_refresh_managed_e2e_test.go` covers standalone publication and
+configuration-epoch changes. The [SQLite integration tests](https://github.com/greenpau/go-authcrunch-sqlite/tree/main/integration)
+exercise selected-store root replacement, replay/logout, trust changes, and
+partial activation.
 The upstream fixture checks explicit issuer and access-token audience after
 shared parser adaptation and JSON restoration. An invalid identity token fails
 login; an unusable supplemental access token contributes no claims, preserving

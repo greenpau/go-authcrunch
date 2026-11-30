@@ -24,14 +24,10 @@ import (
 
 func TestDocumentsNamedStoreConfiguration(t *testing.T) {
 	config := documents.Config{Store: "vault", PublicOrigin: "https://portal.example.test", Realms: []string{"local"}}
-	if err := config.Validate(); err != nil || config.BasePath != "/" || config.MaxFileBytes != 256<<20 || config.Database != "" {
+	if err := config.Validate(); err != nil || config.BasePath != "/" || config.MaxFileBytes != 256<<20 {
 		t.Fatal("named storage did not retain the portal defaults", err)
 	}
-	if store, err := documents.Open(t.Context(), config, "portal"); store != nil || !errors.Is(err, documents.ErrConfig) {
-		t.Fatal("SQLite accepted a named external backend", err)
-	}
 	for _, invalid := range []func(*documents.Config){
-		func(c *documents.Config) { c.Database = "/private/documents.db" },
 		func(c *documents.Config) { c.Store = "" },
 		func(c *documents.Config) { c.Store = " vault" },
 		func(c *documents.Config) { c.Store = strings.Repeat("a", 129) },
@@ -86,7 +82,7 @@ func TestDocumentsCanonicalPublicOrigin(t *testing.T) {
 		{"https://portal.example.test/path", false},
 	} {
 		t.Run(tc.origin, func(t *testing.T) {
-			c := documents.Config{Database: "/private/documents.db", PublicOrigin: tc.origin, Realms: []string{"local"}}
+			c := documents.Config{Store: "vault", PublicOrigin: tc.origin, Realms: []string{"local"}}
 			err := c.Validate()
 			if tc.valid && err != nil {
 				t.Fatal("canonical origin rejected", err)

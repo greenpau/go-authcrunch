@@ -74,7 +74,7 @@ Do not promise multi-process failover from a persistent store example. Audit the
 actual ownership, transactional rotation, identity revalidation and restart model.
 See [runtime state](../../runtime-state/references/configuration-and-operations.md),
 [managed refresh storage](../../refresh-token-implementation/references/managed-storage.md),
-and [SQLite identity limits](../../sqlite-identity-store/SKILL.md).
+and [SQLite identity limits](https://github.com/greenpau/go-authcrunch-sqlite/tree/main/identitystore).
 
 ## Investigate repeated sign-in prompts
 

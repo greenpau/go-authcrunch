@@ -13,7 +13,7 @@ properties:
         description: Configured store name.
       engine:
         type: string
-        description: Authentic store kind, such as local or sqlite.
+        description: Authentic store kind, such as local.
     required:
     - name
     - engine

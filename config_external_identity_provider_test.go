@@ -21,7 +21,6 @@ import (
 	"slices"
 	"strings"
 	"testing"
-	"time"
 
 	"github.com/greenpau/go-authcrunch/pkg/authn"
 	"github.com/greenpau/go-authcrunch/pkg/authn/icons"
@@ -30,12 +29,11 @@ import (
 	"github.com/greenpau/go-authcrunch/pkg/idp"
 	"github.com/greenpau/go-authcrunch/pkg/ids"
 	"github.com/greenpau/go-authcrunch/pkg/state"
-	ticketparser "github.com/greenpau/go-authcrunch/plugins/identity-providers/sqlite/parser"
 	"go.uber.org/zap"
 )
 
 func externalProviderTestConfig() *Config {
-	return &Config{ExternalIdentityProviders: []*idp.ExternalIdentityProviderConfig{{Name: "tickets", Kind: "sqlite-ticket", Driver: "ticket", Realm: "application", ConfigDigest: strings.Repeat("ab", 32)}}, AuthenticationPortals: []*authn.PortalConfig{{Name: "portal"}}}
+	return &Config{ExternalIdentityProviders: []*idp.ExternalIdentityProviderConfig{{Name: "tickets", Kind: "fixture-ticket", Driver: "ticket", Realm: "application", ConfigDigest: strings.Repeat("ab", 32)}}, AuthenticationPortals: []*authn.PortalConfig{{Name: "portal"}}}
 }
 
 func TestConfigExternalIdentityProviders(t *testing.T) {
@@ -104,10 +102,10 @@ func TestConfigExternalIdentityProviders(t *testing.T) {
 			c.IdentityStores = []*ids.IdentityStoreConfig{{Name: "local", Kind: "local", Params: map[string]any{"realm": "application"}}}
 		}},
 		{"external store realm collision", func(c *Config) {
-			c.ExternalIdentityStores = []*ids.ExternalIdentityStoreConfig{{Name: "accounts", Kind: "sqlite", Realm: "application", ConfigDigest: strings.Repeat("ab", 32)}}
+			c.ExternalIdentityStores = []*ids.ExternalIdentityStoreConfig{{Name: "accounts", Kind: "fixture", Realm: "application", ConfigDigest: strings.Repeat("ab", 32)}}
 		}},
 		{"store name collision", func(c *Config) {
-			c.ExternalIdentityStores = []*ids.ExternalIdentityStoreConfig{{Name: "tickets", Kind: "sqlite", Realm: "staff", ConfigDigest: strings.Repeat("ab", 32)}}
+			c.ExternalIdentityStores = []*ids.ExternalIdentityStoreConfig{{Name: "tickets", Kind: "fixture", Realm: "staff", ConfigDigest: strings.Repeat("ab", 32)}}
 		}},
 		{"nil portal", func(c *Config) { c.AuthenticationPortals[0] = nil }},
 	} {
@@ -142,40 +140,6 @@ func TestConfigExternalIdentityProviders(t *testing.T) {
 	cfg.AddDisabledIdentityProvider("tickets")
 	if err := cfg.Validate(); err != nil || len(cfg.AuthenticationPortals[0].IdentityProviders) != 0 {
 		t.Fatal("disabled external was selected", err)
-	}
-}
-
-func TestExternalIdentityProviderNormalizedBinding(t *testing.T) {
-	path := filepath.Join(t.TempDir(), "unopened.db")
-	directives := []string{"name tickets", "realm application", "path " + path, "public_origin https://portal.example.test", "issuer_url https://issuer.example.test/login"}
-	base, err := ticketparser.NewSQLiteTicketProviderConfigFromDirectives(directives)
-	if err != nil {
-		t.Fatal(err)
-	}
-	explicit, err := ticketparser.NewSQLiteTicketProviderConfigFromDirectives(append(slices.Clone(directives), "timeout 1000ms"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	// The generic descriptor does not interpret backend duration fields. The
-	// host canonicalizes equivalent spellings before passing normalized input.
-	duration, err := time.ParseDuration(explicit.Timeout)
-	if err != nil {
-		t.Fatal(err)
-	}
-	explicit.Timeout = duration.String()
-	first, err := idp.NewExternalIdentityProviderConfig(base.Name, "sqlite-ticket", "ticket", base.Realm, base)
-	if err != nil {
-		t.Fatal(err)
-	}
-	second, err := idp.NewExternalIdentityProviderConfig(explicit.Name, "sqlite-ticket", "ticket", explicit.Realm, explicit)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if first.ConfigDigest != second.ConfigDigest {
-		t.Fatal("equivalent normalized timeouts changed descriptor")
-	}
-	if _, err := os.Stat(path); !os.IsNotExist(err) {
-		t.Fatal("pure descriptor preparation acquired storage")
 	}
 }
 
@@ -217,7 +181,7 @@ func newExternalProviderFixture(t *testing.T) *externalProviderFixture {
 	if err != nil {
 		t.Fatal(err)
 	}
-	return &externalProviderFixture{name: "tickets", kind: "sqlite-ticket", driver: "ticket", realm: "application", configured: true, attached: a}
+	return &externalProviderFixture{name: "tickets", kind: "fixture-ticket", driver: "ticket", realm: "application", configured: true, attached: a}
 }
 
 func TestServerExternalIdentityProviderBindingValidation(t *testing.T) {
@@ -351,9 +315,9 @@ func TestServerExternalIdentityProviderPreservesBorrowedStoreAttachment(t *testi
 	if err := attachment.BindStore(attached, database); err != nil {
 		t.Fatal(err)
 	}
-	store := &externalAttachmentStoreFixture{externalIdentityFixture: externalIdentityFixture{name: "accounts", kind: "sqlite", realm: "staff", configured: true}, attached: attached}
+	store := &externalAttachmentStoreFixture{externalIdentityFixture: externalIdentityFixture{name: "accounts", kind: "fixture", realm: "staff", configured: true}, attached: attached}
 	cfg := externalProviderTestConfig()
-	cfg.ExternalIdentityStores = []*ids.ExternalIdentityStoreConfig{{Name: "accounts", Kind: "sqlite", Realm: "staff", ConfigDigest: strings.Repeat("ab", 32)}}
+	cfg.ExternalIdentityStores = []*ids.ExternalIdentityStoreConfig{{Name: "accounts", Kind: "fixture", Realm: "staff", ConfigDigest: strings.Repeat("ab", 32)}}
 	root, err := NewServerWithOptions(cfg, zap.NewNop(), ServerOptions{IdentityProviders: map[string]idp.IdentityProvider{"tickets": newExternalProviderFixture(t)}, IdentityStores: map[string]ids.IdentityStore{"accounts": store}})
 	if err != nil {
 		t.Fatal(err)
@@ -392,7 +356,7 @@ func TestServerExternalIdentityProviderOwnedLDAPAttachment(t *testing.T) {
 func TestServerExternalIdentityProviderRejectsBorrowedStoreAttachment(t *testing.T) {
 	for _, failure := range []string{"nil", "unbound", "panic"} {
 		t.Run(failure, func(t *testing.T) {
-			store := &externalAttachmentStoreFixture{externalIdentityFixture: externalIdentityFixture{name: "accounts", kind: "sqlite", realm: "staff", configured: true}}
+			store := &externalAttachmentStoreFixture{externalIdentityFixture: externalIdentityFixture{name: "accounts", kind: "fixture", realm: "staff", configured: true}}
 			if failure == "unbound" {
 				var err error
 				store.attached, err = attachment.New(attachment.Config{LocalIdentityStore: "unbound"})
@@ -403,7 +367,7 @@ func TestServerExternalIdentityProviderRejectsBorrowedStoreAttachment(t *testing
 			store.panicAttachment = failure == "panic"
 			cfg := externalProviderTestConfig()
 			cfg.State = &state.Config{Directory: filepath.Join(t.TempDir(), "unacquired")}
-			cfg.ExternalIdentityStores = []*ids.ExternalIdentityStoreConfig{{Name: "accounts", Kind: "sqlite", Realm: "staff", ConfigDigest: strings.Repeat("ab", 32)}}
+			cfg.ExternalIdentityStores = []*ids.ExternalIdentityStoreConfig{{Name: "accounts", Kind: "fixture", Realm: "staff", ConfigDigest: strings.Repeat("ab", 32)}}
 			options := ServerOptions{IdentityProviders: map[string]idp.IdentityProvider{"tickets": newExternalProviderFixture(t)}, IdentityStores: map[string]ids.IdentityStore{"accounts": store}}
 			if root, err := NewServerWithOptions(cfg, zap.NewNop(), options); root != nil || err == nil {
 				t.Fatal("unready attachment accepted")

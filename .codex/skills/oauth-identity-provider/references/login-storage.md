@@ -89,9 +89,9 @@ Do not log raw records or backend errors carrying connection secrets.
 
 ## SQLite reference
 
-`plugins/oauth-login-storage/sqlite.New(ctx, *Config)` implements the contract
+[The SQLite login-store constructor](https://github.com/greenpau/go-authcrunch-sqlite/tree/main/oauthlogin) implements the contract
 using independent clients of one private local database. Its parser is
-`plugins/oauth-login-storage/sqlite/parser.NewSQLiteOAuthLoginStoreConfigFromDirectives`.
+`oauthlogin/parser.NewSQLiteOAuthLoginStoreConfigFromDirectives` in the SQLite module.
 Body statements are `path PATH`, optional `timeout DURATION` (default `1s`,
 range `1ms`–`30s`), and `capacity COUNT` (default 10000, range 1–100000).
 Use `cfgutil.EncodeArgs`; duplicates, multiline/unknown settings and empty values
@@ -127,8 +127,9 @@ restart persistence and must not be unlocked or repurposed for active/active use
 
 Maintain the store unit contracts in `state_test.go`, nonce tests, parser
 round trips, and SQLite independent-client claim/cancellation/reopen coverage.
-`server_oauth_login_storage_e2e_test.go` uses two independent roots and SQLite
-connections at one TLS origin with real upstream nonce/PKCE code exchange.
+The [SQLite integration test](https://github.com/greenpau/go-authcrunch-sqlite/blob/main/integration/server_oauth_login_storage_e2e_test.go)
+uses two independent roots and SQLite connections at one TLS origin with real
+upstream nonce/PKCE code exchange.
 It covers both replica directions, small clock differences, browser and namespace/trust isolation,
 concurrent duplicate callbacks, ordinary JWT authorization on either replica,
 backend failures (including lost acknowledgements) and peer shutdown. The SQLite external-module fixture reruns
@@ -136,7 +137,7 @@ that public-only consumer. The direct-policy injection fixture proves backend
 selection without claiming that policy-owned state is shared.
 
 ```sh
-make test TEST_DIR='./pkg/idp/... ./plugins/oauth-login-storage/sqlite/... ./internal/tag .' TEST='OAuth|Oauth|LoginStore|LoginTransaction|SQLiteLogin|TagCompliance|StructTagCompliance' COVERAGE_DIR='.coverage/oauth-login'
+make test TEST_DIR='./pkg/idp/... ./internal/tag .' TEST='OAuth|Oauth|LoginStore|LoginTransaction|TagCompliance|StructTagCompliance' COVERAGE_DIR='.coverage/oauth-login'
 make ci-check
 ```
 

@@ -30,7 +30,7 @@ type registryIconStore struct {
 
 func (*registryIconStore) GetName() string                  { return "accounts" }
 func (*registryIconStore) GetRealm() string                 { return "staff" }
-func (*registryIconStore) GetKind() string                  { return "sqlite" }
+func (*registryIconStore) GetKind() string                  { return "fixture" }
 func (s *registryIconStore) GetLoginIcon() *icons.LoginIcon { return s.icon }
 
 type registryPortalFixture struct {

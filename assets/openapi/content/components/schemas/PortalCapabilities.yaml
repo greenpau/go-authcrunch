@@ -10,7 +10,7 @@ properties:
     properties:
       kind:
         type: string
-        description: Authentic login kind, such as local, sqlite or oauth2; never relabeled for compatibility.
+        description: Authentic login kind, such as local or oauth2; never relabeled for compatibility.
       name:
         type: string
         description: Selected backend name.
@@ -28,7 +28,7 @@ properties:
     $ref: FeatureAvailability.yaml
   oidc:
     $ref: FeatureAvailability.yaml
-    description: Global provider enablement, current backend adapter support and configured realm eligibility. SQLite remains unsupported even if another local realm has a provider.
+    description: Global provider enablement, current backend adapter support and configured realm eligibility. Use the current realm’s eligibility.
   jwks:
     $ref: FeatureAvailability.yaml
   private_key_export:

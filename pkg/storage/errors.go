@@ -12,13 +12,14 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-package sqlite_test
+// Package storage defines failure classes for injectable persistence backends.
+package storage
 
-import (
-	"github.com/greenpau/go-authcrunch/internal/tests"
-	"testing"
-)
+import "errors"
 
-func TestE2ESQLiteRegistrationExternalModule(t *testing.T) {
-	tests.RunExternalModule(t, "../../..", "example.test/sqlite-registration-consumer", "consumer_e2e_test.go")
-}
+// ErrUnavailable indicates the backend could not establish the result.
+var ErrUnavailable = errors.New("storage unavailable")
+
+// ErrCommitUncertain indicates a mutation may have committed. Callers must
+// reconcile before replaying it or issuing credentials that depend on it.
+var ErrCommitUncertain = errors.New("storage transaction outcome uncertain")

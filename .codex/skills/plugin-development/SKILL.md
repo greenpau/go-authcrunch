@@ -35,26 +35,15 @@ and [AWS host adapter](https://github.com/greenpau/caddy-security-secrets-aws-se
 provide concrete evidence of that boundary. Their registration and provisioning
 are host-framework behavior, not capabilities exported by the backend modules.
 
-Use [sqlite-ticket-provider](../sqlite-ticket-provider/SKILL.md) to maintain
-trusted ticket issuance, browser binding, the optional portal HTTP login hook,
-and caller-owned root injection with preserved attachment capabilities.
-
-Use [sqlite-registration](../sqlite-registration/SKILL.md) to maintain durable
-email confirmation, recoverable account creation and the optional portal hook.
-
-Use [sqlite-messaging](../sqlite-messaging/SKILL.md) to maintain the durable
-SQLite outbox, runtime provider bindings, bounded SMTP delivery and registration
-notification tests.
-
-Use [sqlite-identity-store](../sqlite-identity-store/SKILL.md) to maintain the
-SQLite password backend, atomic login evidence, enrollment and portal tests.
+Use the [SQLite plugin guide](https://github.com/greenpau/go-authcrunch-sqlite/blob/main/USER_GUIDE.md) for ticket providers,
+registration, outbox delivery, and password account data.
 
 Use [credential-authenticators](../credential-authenticators/SKILL.md) to maintain
-SQLite API keys, context-aware authentication, cache isolation and gatekeeper tests.
+API keys, context-aware authentication, cache isolation and gatekeeper tests.
 
 Use [secrets-plugins](../secrets-plugins/SKILL.md) to integrate or develop secrets
-providers, compare the static and AWS clients, bind secret references, and
-verify retrieval, data types, metadata, and refresh behavior.
+providers, bind secret references, and verify retrieval, data types, metadata,
+and refresh behavior.
 
 Use [claims-enrichment](../claims-enrichment/SKILL.md) to maintain request-time
 attribute backends, their gatekeeper/validator hooks, and the static claims plugin.
@@ -68,12 +57,12 @@ required request-time decisions, the HTTP JSON plugin, its public parsers, and
 gatekeeper/validator enforcement across cached credentials and OAuth sessions.
 
 Use [oauth-identity-provider](../oauth-identity-provider/SKILL.md) to maintain
-injectable upstream OAuth transaction storage, atomic callback claims, root
-bindings and the SQLite login-storage reference.
+injectable upstream OAuth transaction storage, atomic callback claims and
+root bindings.
 
 Use [session-and-refresh-storage](../session-and-refresh-storage/SKILL.md) to maintain
-the SQLite refresh store, its parser, managed generations, strict migration,
-atomic durability contracts, and engine/root consumer tests. Portal selection
+managed refresh generations, atomic durability contracts, and engine/root
+consumer tests. Portal selection
 and pending publication belong to
 [refresh-token-implementation](../refresh-token-implementation/SKILL.md).
 
@@ -96,7 +85,7 @@ implementation skills. Keep guidance revisions separate from runtime versions.
 
 Read [synthetic reference plugins](references/synthetic-reference.md) to implement
 an in-repository category example under `plugins/<category>/<name>`, such as
-`plugins/secrets/sqlite`, with a typed parser and real consumer acceptance.
+`plugins/claims-enrichment/static`, with a typed parser and real consumer acceptance.
 Inspect availability first; the layout and acceptance contract do not imply a
 reference implementation or new category API already exists.
 
@@ -118,14 +107,15 @@ A category or repository name alone does not establish an implementation.
 
 | Category | Responsibility | Current extension boundary |
 | --- | --- | --- |
-| OAuth login storage | Share single-use upstream login transactions | `oauth.LoginStore`, root `ServerOptions.OAuthLoginStores`, and the local SQLite reference; other session state remains separate |
+| OAuth login storage | Share single-use upstream login transactions | `oauth.LoginStore`, root `ServerOptions.OAuthLoginStores`, and the [SQLite login store](https://github.com/greenpau/go-authcrunch-sqlite/tree/main/oauthlogin); other session state remains separate |
 | Secrets | Retrieve values for configuration | SQLite bound-record plugin and external libraries; specialized skill above |
 | [Identity stores](references/plugin-categories.md#identity-stores) | Account lookup, authentication, and supported account operations | SQLite password store and configured `ids.IdentityStore` injection into `NewPortal` or root `ServerOptions.IdentityStores` |
 | [Identity providers](references/plugin-categories.md#identity-providers) | Authenticate through a federation/protocol backend | SQLite tickets through optional `idp.HTTPLoginProvider` and direct portal injection |
 | [Credential authenticators](references/plugin-categories.md#credential-authenticators) | Validate Basic credentials or API keys | SQLite API keys and `authproxy.Authenticator` through `Gatekeeper.AddAuthenticators` |
 | [Messaging](references/plugin-categories.md#messaging) | Deliver registration or notification messages | SQLite outbox and `messaging.Config.AddProvider` runtime injection |
-| [Registration workflows](references/plugin-categories.md#registration-workflows) | Manage enrollment, confirmation, approval, and account creation | SQLite enrollment and optional `ConfirmationProvider` via `Portal.AddUserRegistry`; root dispatch is local-only |
+| [Registration workflows](references/plugin-categories.md#registration-workflows) | Manage enrollment, confirmation, approval, and account creation | SQLite enrollment and optional `ConfirmationProvider` via `Portal.AddUserRegistry`; root external descriptors pair with `ServerOptions.UserRegistries` |
 | [Session and refresh storage](references/plugin-categories.md#session-and-refresh-storage) | Store token families and enforce atomic rotation/revocation | `tokenrefresh.Store` engine injection plus `ManagedStore`/`ActiveStore`, root `ServerOptions.RefreshStores` and optional portal selection |
+| [File Vault storage](references/plugin-categories.md#file-vault-storage) | Persist portal-bound ciphertext and grant state | Named `documents.Factory` and `documents.Backend` |
 | [Cryptographic signing](references/plugin-categories.md#cryptographic-signing) | Sign approved claims with a selected key | `kms.AccessSigner` for selected root/portal access signing, strict profiles and `tokenrefresh.Signer` at engine level; downstream OIDC signing is separate |
 | [External authorization](references/plugin-categories.md#external-authorization) | Evaluate an authenticated subject's access to a resource | Public decision interface and gatekeeper/validator attachment; HTTP JSON plugin available |
 | [Claims enrichment](references/plugin-categories.md#claims-enrichment) | Retrieve and validate additional identity attributes | `enrichment.Backend` and validator/gatekeeper attachment; static claims plugin available |
@@ -153,10 +143,10 @@ constructor. The embedding host owns those injected backends: `Portal.Close`
 releases portal resources but does not close shared stores/providers. This is
 an existing injection path. Root identity stores additionally use validated
 external descriptors plus named options bindings; see the
-[SQLite identity owner](../sqlite-identity-store/SKILL.md) for configuration
+[SQLite identity owner](https://github.com/greenpau/go-authcrunch-sqlite/tree/main/identitystore) for configuration
 fingerprints, ownership and persistence. Root external registries likewise use
 explicit descriptors and borrowed options, with the
-[SQLite registration owner](../sqlite-registration/SKILL.md) defining selection,
+[SQLite registration owner](https://github.com/greenpau/go-authcrunch-sqlite/tree/main/registration) defining selection,
 readiness and portal signup visibility. Other categories retain their own
 integration boundaries; this is not a universal loader or an `authdb` plugin
 configuration surface.

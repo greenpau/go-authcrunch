@@ -24,10 +24,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/greenpau/go-authcrunch/internal/sqlitedb"
 	"github.com/greenpau/go-authcrunch/pkg/identity"
 	"github.com/greenpau/go-authcrunch/pkg/ids"
 	"github.com/greenpau/go-authcrunch/pkg/requests"
+	"github.com/greenpau/go-authcrunch/pkg/storage"
 	"github.com/greenpau/go-authcrunch/pkg/user"
 )
 
@@ -50,11 +50,11 @@ func TestAPIMutationBackendErrors(t *testing.T) {
 		status     int
 	}{
 		{"invalid", "operation_failed", errors.New("private backend detail"), http.StatusBadRequest},
-		{"unavailable", "storage_unavailable", sqlitedb.ErrUnavailable, http.StatusServiceUnavailable},
+		{"unavailable", "storage_unavailable", storage.ErrUnavailable, http.StatusServiceUnavailable},
 		{"deadline", "storage_unavailable", context.DeadlineExceeded, http.StatusServiceUnavailable},
 		{"canceled", "storage_unavailable", context.Canceled, http.StatusServiceUnavailable},
 		{"wrapped_deadline", "storage_unavailable", errors.Join(errors.New("private backend detail"), context.DeadlineExceeded), http.StatusServiceUnavailable},
-		{"uncertain_deadline", "commit_uncertain", errors.Join(sqlitedb.ErrCommitUncertain, context.DeadlineExceeded), http.StatusServiceUnavailable},
+		{"uncertain_deadline", "commit_uncertain", errors.Join(storage.ErrCommitUncertain, context.DeadlineExceeded), http.StatusServiceUnavailable},
 	} {
 		for _, endpoint := range []string{"profile", "admin"} {
 			t.Run(endpoint+"/"+tc.name, func(t *testing.T) {

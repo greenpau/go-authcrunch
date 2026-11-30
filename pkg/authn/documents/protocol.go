@@ -16,7 +16,6 @@ package documents
 
 import (
 	"crypto/ecdh"
-	"crypto/rand"
 	"crypto/sha256"
 	"encoding/base64"
 	"errors"
@@ -101,12 +100,6 @@ func decode(value string, min, max int) ([]byte, error) {
 
 // ValidID checks a canonical 256-bit identifier or key fingerprint.
 func ValidID(value string) bool { _, err := decode(value, 32, 32); return err == nil }
-
-func randomID() string {
-	b := make([]byte, 32)
-	rand.Read(b)
-	return base64.RawURLEncoding.EncodeToString(b)
-}
 
 // ValidUserID accepts the canonical lowercase UUID stored in identity.User.ID.
 // It is distinct from random document/portal IDs and key fingerprints.

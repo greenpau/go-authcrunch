@@ -9,7 +9,7 @@ get:
     No query parameters or body are accepted. Only GET is supported (other methods return 405 with Allow GET).
     Flags report the current account store, not every configured realm. Realm administration capabilities
     for other stores belong to the admin realm-info endpoint. Unconfigured OP discovery remains disabled;
-    SQLite OP issuance is not implemented. Public signing-key eligibility is separate from private export
+    the current store must support the configured provider. Public signing-key eligibility is separate from private export
     opt-in and permission. Inspecting capabilities never exports private keys. A vault's enrollment state
     is obtained separately through admitted Documents requests.
   security:

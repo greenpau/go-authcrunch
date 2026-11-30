@@ -336,7 +336,7 @@ make test TEST_DIR='./pkg/authchal/... ./pkg/authn/transformer/... ./pkg/user ./
 
 ## Optional HTTP provider evidence
 
-Use [sqlite-ticket-provider](../sqlite-ticket-provider/SKILL.md) to maintain the
+Use [sqlite-ticket-provider](https://github.com/greenpau/go-authcrunch-sqlite/tree/main/ticket) to maintain the
 HTTP login capability's browser-bound federation. Attached providers load current
 local factor inventory and enter local checkpoints when needed; legacy adapters
 without attached proof cannot claim any local factor. The normal transform path

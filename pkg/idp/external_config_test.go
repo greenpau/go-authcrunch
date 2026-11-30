@@ -23,15 +23,15 @@ import (
 )
 
 func TestExternalIdentityProviderConfig(t *testing.T) {
-	cfg, err := idp.NewExternalIdentityProviderConfig("tickets", "sqlite-ticket", "ticket", "application", map[string]string{"path": "/private/tickets.db", "timeout": "1s"})
+	cfg, err := idp.NewExternalIdentityProviderConfig("tickets", "fixture-ticket", "ticket", "application", map[string]string{"path": "/private/tickets.db", "timeout": "1s"})
 	if err != nil {
 		t.Fatal(err)
 	}
-	equivalent, err := idp.NewExternalIdentityProviderConfig("tickets", "sqlite-ticket", "ticket", "application", map[string]string{"timeout": "1s", "path": "/private/tickets.db"})
+	equivalent, err := idp.NewExternalIdentityProviderConfig("tickets", "fixture-ticket", "ticket", "application", map[string]string{"timeout": "1s", "path": "/private/tickets.db"})
 	if err != nil || cfg.ConfigDigest != equivalent.ConfigDigest {
 		t.Fatal("unstable normalized configuration binding", err)
 	}
-	changed, err := idp.NewExternalIdentityProviderConfig("tickets", "sqlite-ticket", "ticket", "application", map[string]string{"path": "/other/tickets.db", "timeout": "1s"})
+	changed, err := idp.NewExternalIdentityProviderConfig("tickets", "fixture-ticket", "ticket", "application", map[string]string{"path": "/other/tickets.db", "timeout": "1s"})
 	if err != nil || cfg.ConfigDigest == changed.ConfigDigest {
 		t.Fatal("backend change did not change binding", err)
 	}
@@ -77,7 +77,7 @@ func TestExternalIdentityProviderConfig(t *testing.T) {
 		t.Fatal("nil descriptor accepted")
 	}
 	for _, value := range []any{nil, (*string)(nil), make(chan int)} {
-		if cfg, err := idp.NewExternalIdentityProviderConfig("tickets", "sqlite-ticket", "ticket", "application", value); err == nil || cfg != nil {
+		if cfg, err := idp.NewExternalIdentityProviderConfig("tickets", "fixture-ticket", "ticket", "application", value); err == nil || cfg != nil {
 			t.Fatal("invalid backend configuration accepted")
 		}
 	}

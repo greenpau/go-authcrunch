@@ -25,7 +25,6 @@ import (
 
 	"github.com/greenpau/go-authcrunch"
 	"github.com/greenpau/go-authcrunch/internal/openapi"
-	"github.com/greenpau/go-authcrunch/internal/sqlitedb"
 	"github.com/greenpau/go-authcrunch/internal/tests"
 	"github.com/greenpau/go-authcrunch/internal/tests/accesssigner"
 	"github.com/greenpau/go-authcrunch/internal/testutils"
@@ -78,16 +77,8 @@ import (
 	"github.com/greenpau/go-authcrunch/pkg/util"
 	"github.com/greenpau/go-authcrunch/pkg/util/cfg"
 	"github.com/greenpau/go-authcrunch/plugins/claims-enrichment/static"
-	credentialssqlite "github.com/greenpau/go-authcrunch/plugins/credential-authenticators/sqlite"
 	"github.com/greenpau/go-authcrunch/plugins/cryptographic-signing/rsapss"
 	"github.com/greenpau/go-authcrunch/plugins/external-authorization/httpjson"
-	ticketsqlite "github.com/greenpau/go-authcrunch/plugins/identity-providers/sqlite"
-	identitiessqlite "github.com/greenpau/go-authcrunch/plugins/identity-stores/sqlite"
-	messagingsqlite "github.com/greenpau/go-authcrunch/plugins/messaging/sqlite"
-	loginsqlite "github.com/greenpau/go-authcrunch/plugins/oauth-login-storage/sqlite"
-	registrationsqlite "github.com/greenpau/go-authcrunch/plugins/registration-workflows/sqlite"
-	secretssqlite "github.com/greenpau/go-authcrunch/plugins/secrets/sqlite"
-	"github.com/greenpau/go-authcrunch/plugins/session-and-refresh-storage/sqlite"
 )
 
 func TestTagCompliance(t *testing.T) {
@@ -113,8 +104,6 @@ func TestTagCompliance(t *testing.T) {
 		{name: "test oauth.LoginTransaction struct", entry: &oauth.LoginTransaction{}, opts: &Options{AllowFieldMismatch: true, AllowedFields: map[string]any{"binding": true}}},
 		{name: "test oauth.MemoryLoginStore struct", entry: &oauth.MemoryLoginStore{}, opts: &Options{}},
 		{name: "test authcrunch.ServerOptions struct", entry: &authcrunch.ServerOptions{}, opts: &Options{}},
-		{name: "test oauth login sqlite.Config struct", entry: &loginsqlite.Config{}, opts: &Options{}},
-		{name: "test oauth login sqlite.Store struct", entry: &loginsqlite.Store{}, opts: &Options{}},
 		{name: "test attachment.Config struct", entry: &attachment.Config{}, opts: &Options{}},
 		{name: "test identity.ExternalAccount struct", entry: &identity.ExternalAccount{}, opts: &Options{AllowFieldMismatch: true, AllowedFields: map[string]any{"provider": true, "kind": true, "issuer": true, "subject": true, "connected_at": true}}},
 		{name: "test identity.ExternalAccountIdentity struct", entry: &identity.ExternalAccountIdentity{}, opts: &Options{}},
@@ -122,7 +111,6 @@ func TestTagCompliance(t *testing.T) {
 		{name: "test requests.ExternalIdentity struct", entry: &requests.ExternalIdentity{}, opts: &Options{}},
 		{name: "test authn.DocumentsAPIConfig struct", entry: &authn.DocumentsAPIConfig{}, opts: &Options{}},
 		{name: "test documents.Config struct", entry: &documents.Config{}, opts: &Options{}},
-		{name: "test documents.Store struct", entry: &documents.Store{}, opts: &Options{}},
 		// Documents wire records deliberately retain required fields, including
 		// empty file lists and required zero values; optional fields stay omitted.
 		{name: "test documents.Key struct", entry: &documents.Key{}, opts: &Options{AllowFieldMismatch: true, AllowedFields: map[string]any{"user_id": true, "key_id": true, "public_key": true}}},
@@ -141,25 +129,8 @@ func TestTagCompliance(t *testing.T) {
 		{name: "test enrichment.Request struct", entry: &enrichment.Request{}, opts: &Options{AllowFieldMismatch: true, AllowedFields: map[string]any{"identity": true}}},
 		{name: "test enrichment.Result struct", entry: &enrichment.Result{}, opts: &Options{AllowFieldMismatch: true, AllowedFields: map[string]any{"identity": true, "observed_at": true, "expires_at": true}}},
 		{name: "test enrichment.Enricher struct", entry: &enrichment.Enricher{}, opts: &Options{}},
-		{name: "test sqlitedb.Database struct", entry: &sqlitedb.Database{}, opts: &Options{}},
 		{name: "test idp.LoginIdentity struct", entry: &idp.LoginIdentity{}, opts: &Options{}},
 		{name: "test idp.HTTPLoginResult struct", entry: &idp.HTTPLoginResult{}, opts: &Options{}},
-		{name: "test ticket sqlite.Config struct", entry: &ticketsqlite.Config{}, opts: &Options{}},
-		{name: "test ticket sqlite.Provider struct", entry: &ticketsqlite.Provider{}, opts: &Options{}},
-		{name: "test registration sqlite.Config struct", entry: &registrationsqlite.Config{}, opts: &Options{}},
-		{name: "test registration sqlite.Workflow struct", entry: &registrationsqlite.Workflow{}, opts: &Options{}},
-		{name: "test messaging sqlite.Config struct", entry: &messagingsqlite.Config{}, opts: &Options{}},
-		{name: "test messaging sqlite.Message struct", entry: &messagingsqlite.Message{}, opts: &Options{}},
-		{name: "test messaging sqlite.Outbox struct", entry: &messagingsqlite.Outbox{}, opts: &Options{}},
-		{name: "test identities sqlite.Config struct", entry: &identitiessqlite.Config{}, opts: &Options{}},
-		{name: "test identities sqlite.Account struct", entry: &identitiessqlite.Account{}, opts: &Options{}},
-		{name: "test identities sqlite.Store struct", entry: &identitiessqlite.Store{}, opts: &Options{}},
-		{name: "test credential sqlite.Config struct", entry: &credentialssqlite.Config{}, opts: &Options{}},
-		{name: "test credential sqlite.Authenticator struct", entry: &credentialssqlite.Authenticator{}, opts: &Options{}},
-		{name: "test secrets sqlite.Config struct", entry: &secretssqlite.Config{}, opts: &Options{}},
-		{name: "test secrets sqlite.Client struct", entry: &secretssqlite.Client{}, opts: &Options{}},
-		{name: "test sqlite.Config struct", entry: &sqlite.Config{}, opts: &Options{}},
-		{name: "test sqlite.Store struct", entry: &sqlite.Store{}, opts: &Options{}},
 		{name: "test rsapss.Config struct", entry: &rsapss.Config{}, opts: &Options{}},
 		{name: "test external.Config struct", entry: &external.Config{}, opts: &Options{}},
 		{name: "test external.Identity struct", entry: &external.Identity{}, opts: &Options{}},

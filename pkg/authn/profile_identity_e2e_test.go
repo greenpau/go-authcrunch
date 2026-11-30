@@ -79,13 +79,13 @@ func TestE2EProfilePasswordOnlyCapabilities(t *testing.T) {
 	f.portal = f.newPortal()
 	f.mu.Unlock()
 	token := f.login(t, "alice")
-	caps := sqlitePortalRequest(t, f, token, "GET", "/api/capabilities", nil, http.StatusOK)
+	caps := portalAPIRequest(t, f, token, "GET", "/api/capabilities", nil, http.StatusOK)
 	profile := caps["profile"].(map[string]any)
 	if profile["supported"] != true || profile["allowed"] != true || profile["reason"] != "available" {
 		t.Error("working password operation was advertised as unsupported")
 	}
-	sqlitePortalRequest(t, f, token, "POST", "/api/profile", map[string]string{"kind": "fetch_user_info"}, http.StatusNotImplemented)
-	sqlitePortalRequest(t, f, token, "POST", "/api/profile", map[string]string{
+	portalAPIRequest(t, f, token, "POST", "/api/profile", map[string]string{"kind": "fetch_user_info"}, http.StatusNotImplemented)
+	portalAPIRequest(t, f, token, "POST", "/api/profile", map[string]string{
 		"kind": "update_user_password", "old_password": tests.TestPwd1, "new_password": tests.TestPwd2,
 	}, http.StatusOK)
 	client := *f.client
@@ -97,7 +97,7 @@ func TestE2EProfilePasswordOnlyCapabilities(t *testing.T) {
 	if fresh == "" || fresh == token {
 		t.Fatal("changed password did not establish a fresh real login")
 	}
-	sqlitePortalRequest(t, f, fresh, "GET", "/api/capabilities", nil, http.StatusOK)
+	portalAPIRequest(t, f, fresh, "GET", "/api/capabilities", nil, http.StatusOK)
 }
 
 func TestE2EProfileDeclaredCapabilities(t *testing.T) {
@@ -116,7 +116,7 @@ func TestE2EProfileDeclaredCapabilities(t *testing.T) {
 			f.portal = f.newPortal()
 			f.mu.Unlock()
 			token := f.login(t, "alice")
-			caps := sqlitePortalRequest(t, f, token, "GET", "/api/capabilities", nil, http.StatusOK)
+			caps := portalAPIRequest(t, f, token, "GET", "/api/capabilities", nil, http.StatusOK)
 			profile := caps["profile"].(map[string]any)
 			if profile["supported"] != bound || profile["allowed"] != bound {
 				t.Error("metadata alone was treated as bound profile operations")
@@ -125,7 +125,7 @@ func TestE2EProfileDeclaredCapabilities(t *testing.T) {
 			if bound {
 				want = http.StatusOK
 			}
-			response := sqlitePortalRequest(t, f, token, "POST", "/api/profile", map[string]string{"kind": "fetch_user_dashboard_data"}, want)
+			response := portalAPIRequest(t, f, token, "POST", "/api/profile", map[string]string{"kind": "fetch_user_dashboard_data"}, want)
 			if !bound {
 				if profile["reason"] != "unsupported_capability" || response["code"] != "unsupported_capability" {
 					t.Error("discovery and the profile refusal disagree")
@@ -141,8 +141,8 @@ func TestE2EProfileDeclaredCapabilities(t *testing.T) {
 					t.Error("missing admin operations must serialize as an empty array")
 				}
 			}
-			sqlitePortalRequest(t, f, token, "POST", "/api/profile", map[string]string{"kind": "fetch_user_info"}, http.StatusOK)
-			sqlitePortalRequest(t, f, token, "POST", "/api/profile", map[string]string{"kind": "fetch_user_api_keys"}, http.StatusNotImplemented)
+			portalAPIRequest(t, f, token, "POST", "/api/profile", map[string]string{"kind": "fetch_user_info"}, http.StatusOK)
+			portalAPIRequest(t, f, token, "POST", "/api/profile", map[string]string{"kind": "fetch_user_api_keys"}, http.StatusNotImplemented)
 		})
 	}
 }
@@ -155,11 +155,11 @@ func TestE2EProfileLegacyStoreDashboard(t *testing.T) {
 	f.portal = f.newPortal()
 	f.mu.Unlock()
 	token := f.login(t, "alice")
-	sqlitePortalRequest(t, f, token, "POST", "/api/profile", map[string]string{"kind": "fetch_user_future_credentials"}, http.StatusBadRequest)
-	sqlitePortalRequest(t, f, token, "POST", "/api/profile", map[string]any{
+	portalAPIRequest(t, f, token, "POST", "/api/profile", map[string]string{"kind": "fetch_user_future_credentials"}, http.StatusBadRequest)
+	portalAPIRequest(t, f, token, "POST", "/api/profile", map[string]any{
 		"kind": "add_user_api_key", "title": "LegacyKey", "description": "legacy store dashboard", "content": strings.Repeat("Abcd1234", 8),
 	}, http.StatusOK)
-	result := sqlitePortalRequest(t, f, token, "POST", "/api/profile", map[string]string{"kind": "fetch_user_dashboard_data"}, http.StatusOK)
+	result := portalAPIRequest(t, f, token, "POST", "/api/profile", map[string]string{"kind": "fetch_user_dashboard_data"}, http.StatusOK)
 	entry := result["entry"].(map[string]any)
 	counts := entry["asset_count"].(map[string]any)
 	for name, want := range map[string]float64{"api_key": 1, "ssh_key": 0, "gpg_key": 0, "mfa_2fa": 0} {
@@ -172,7 +172,7 @@ func TestE2EProfileLegacyStoreDashboard(t *testing.T) {
 	}
 	// The old profile interface remains usable without claiming support in the
 	// new discovery response when the store has no declared capability metadata.
-	response := sqlitePortalRequest(t, f, token, "GET", "/api/capabilities", nil, http.StatusOK)
+	response := portalAPIRequest(t, f, token, "GET", "/api/capabilities", nil, http.StatusOK)
 	data, err := json.Marshal(response)
 	if err != nil || strings.Contains(string(data), "LegacyKey") {
 		t.Fatal("capability response exposed credential inventory")

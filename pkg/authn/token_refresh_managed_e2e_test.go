@@ -16,13 +16,13 @@ package authn
 
 import (
 	"bytes"
+	"context"
 	"crypto/rand"
 	"encoding/hex"
 	"encoding/json"
 	"io"
 	"net/http"
 	"net/http/httptest"
-	"os"
 	"path/filepath"
 	"sync"
 	"testing"
@@ -34,9 +34,28 @@ import (
 	"github.com/greenpau/go-authcrunch/pkg/ids"
 	"github.com/greenpau/go-authcrunch/pkg/requests"
 	"github.com/greenpau/go-authcrunch/pkg/state"
-	refreshsqlite "github.com/greenpau/go-authcrunch/plugins/session-and-refresh-storage/sqlite"
 	"go.uber.org/zap"
 )
+
+// The fixture retains the active generation across host recreation and uses
+// one memory-store capacity for each activated generation.
+type standaloneRefreshStore struct {
+	managedPortalStore
+}
+
+func (s *standaloneRefreshStore) ActivateGeneration(ctx context.Context, generation tokenrefresh.Generation) (tokenrefresh.ActiveStore, error) {
+	if s.memory == nil || s.generation != generation {
+		memory, err := tokenrefresh.NewMemoryStore(s.descriptor.MaxSessions, s.descriptor.MaxRotations)
+		if err != nil {
+			return nil, err
+		}
+		if s.memory != nil {
+			s.memory.Close()
+		}
+		s.memory = memory
+	}
+	return s.managedPortalStore.ActivateGeneration(ctx, generation)
+}
 
 // The standalone caller persists its own changing whole-configuration epoch,
 // including periods with no portal. Keeping the same already configured identity
@@ -62,15 +81,7 @@ func TestE2EManagedRefreshStandaloneCallerEpoch(t *testing.T) {
 	server.StartTLS()
 	defer server.Close()
 	server.Client().Timeout = 10 * time.Second
-	directory := filepath.Join(t.TempDir(), "refresh")
-	if err := os.Mkdir(directory, 0700); err != nil {
-		t.Fatal(err)
-	}
-	databaseConfig := refreshsqlite.Config{Path: filepath.Join(directory, "refresh.db"), MaxSessions: 1, MaxRotations: 16}
-	if err := databaseConfig.Validate(); err != nil {
-		t.Fatal(err)
-	}
-	descriptor, err := tokenrefresh.NewExternalStoreConfig("durable", "sqlite", 1, 16, databaseConfig)
+	descriptor, err := tokenrefresh.NewExternalStoreConfig("durable", "fixture", 1, 16, struct{ Scope string }{"standalone"})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -81,7 +92,12 @@ func TestE2EManagedRefreshStandaloneCallerEpoch(t *testing.T) {
 	}
 	stateConfig := &state.Config{Directory: filepath.Join(t.TempDir(), "state")}
 	var storage *state.Store
-	var database *refreshsqlite.Store
+	database := &standaloneRefreshStore{managedPortalStore: managedPortalStore{descriptor: descriptor}}
+	t.Cleanup(func() {
+		if database.memory != nil {
+			database.memory.Close()
+		}
+	})
 	stop := func() {
 		mu.Lock()
 		defer mu.Unlock()
@@ -95,12 +111,7 @@ func TestE2EManagedRefreshStandaloneCallerEpoch(t *testing.T) {
 			}
 			storage = nil
 		}
-		if database != nil {
-			if err := database.Close(); err != nil {
-				t.Error("caller SQLite close failed")
-			}
-			database = nil
-		}
+
 	}
 	defer stop()
 	// This is caller-owned application bookkeeping, not an API that assumes a
@@ -153,11 +164,6 @@ func TestE2EManagedRefreshStandaloneCallerEpoch(t *testing.T) {
 	start := func() string {
 		t.Helper()
 		epoch := openEpoch(true)
-		var err error
-		database, err = refreshsqlite.New(t.Context(), &databaseConfig)
-		if err != nil {
-			t.Fatal(err)
-		}
 		var config PortalConfig
 		if json.Unmarshal(configSnapshot, &config) != nil {
 			t.Fatal("standalone config snapshot failed")
@@ -230,7 +236,7 @@ func TestE2EManagedRefreshStandaloneCallerEpoch(t *testing.T) {
 		t.Fatal("standalone compatible restart lost family or authentication evidence")
 	}
 	stop()
-	// No selected portal or SQLite handle exists during this intermediate state.
+	// No selected portal exists during this intermediate state.
 	if removed := openEpoch(false); removed == firstEpoch {
 		t.Fatal("caller failed to record portal removal")
 	}

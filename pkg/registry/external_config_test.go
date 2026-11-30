@@ -23,15 +23,15 @@ import (
 )
 
 func TestExternalUserRegistryConfig(t *testing.T) {
-	cfg, err := registry.NewExternalUserRegistryConfig("signup", "sqlite", "accounts", "staff", "mail", map[string]string{"path": "/private/accounts.db", "timeout": "1s"})
+	cfg, err := registry.NewExternalUserRegistryConfig("signup", "fixture", "accounts", "staff", "mail", map[string]string{"path": "/private/accounts.db", "timeout": "1s"})
 	if err != nil {
 		t.Fatal(err)
 	}
-	equivalent, err := registry.NewExternalUserRegistryConfig("signup", "sqlite", "accounts", "staff", "mail", map[string]string{"timeout": "1s", "path": "/private/accounts.db"})
+	equivalent, err := registry.NewExternalUserRegistryConfig("signup", "fixture", "accounts", "staff", "mail", map[string]string{"timeout": "1s", "path": "/private/accounts.db"})
 	if err != nil || cfg.ConfigDigest != equivalent.ConfigDigest {
 		t.Fatal("unstable normalized configuration binding", err)
 	}
-	changed, err := registry.NewExternalUserRegistryConfig("signup", "sqlite", "accounts", "staff", "mail", map[string]string{"path": "/other/accounts.db", "timeout": "1s"})
+	changed, err := registry.NewExternalUserRegistryConfig("signup", "fixture", "accounts", "staff", "mail", map[string]string{"path": "/other/accounts.db", "timeout": "1s"})
 	if err != nil || cfg.ConfigDigest == changed.ConfigDigest {
 		t.Fatal("backend change did not change binding", err)
 	}
@@ -77,7 +77,7 @@ func TestExternalUserRegistryConfig(t *testing.T) {
 		t.Fatal("nil descriptor accepted")
 	}
 	for _, value := range []any{nil, (*string)(nil), make(chan int)} {
-		if cfg, err := registry.NewExternalUserRegistryConfig("signup", "sqlite", "accounts", "staff", "mail", value); err == nil || cfg != nil {
+		if cfg, err := registry.NewExternalUserRegistryConfig("signup", "fixture", "accounts", "staff", "mail", value); err == nil || cfg != nil {
 			t.Fatal("invalid backend configuration accepted")
 		}
 	}

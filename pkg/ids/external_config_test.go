@@ -23,15 +23,15 @@ import (
 )
 
 func TestExternalIdentityStoreConfig(t *testing.T) {
-	cfg, err := ids.NewExternalIdentityStoreConfig("accounts", "sqlite", "staff", map[string]string{"path": "/private/accounts.db", "timeout": "1s"})
+	cfg, err := ids.NewExternalIdentityStoreConfig("accounts", "fixture", "staff", map[string]string{"path": "/private/accounts.db", "timeout": "1s"})
 	if err != nil {
 		t.Fatal(err)
 	}
-	equivalent, err := ids.NewExternalIdentityStoreConfig("accounts", "sqlite", "staff", map[string]string{"timeout": "1s", "path": "/private/accounts.db"})
+	equivalent, err := ids.NewExternalIdentityStoreConfig("accounts", "fixture", "staff", map[string]string{"timeout": "1s", "path": "/private/accounts.db"})
 	if err != nil || cfg.ConfigDigest != equivalent.ConfigDigest {
 		t.Fatal("unstable normalized configuration binding", err)
 	}
-	changed, err := ids.NewExternalIdentityStoreConfig("accounts", "sqlite", "staff", map[string]string{"path": "/other/accounts.db", "timeout": "1s"})
+	changed, err := ids.NewExternalIdentityStoreConfig("accounts", "fixture", "staff", map[string]string{"path": "/other/accounts.db", "timeout": "1s"})
 	if err != nil || cfg.ConfigDigest == changed.ConfigDigest {
 		t.Fatal("backend change did not change binding", err)
 	}
@@ -75,7 +75,7 @@ func TestExternalIdentityStoreConfig(t *testing.T) {
 		t.Fatal("nil descriptor accepted")
 	}
 	for _, value := range []any{nil, (*string)(nil), make(chan int)} {
-		if cfg, err := ids.NewExternalIdentityStoreConfig("accounts", "sqlite", "staff", value); err == nil || cfg != nil {
+		if cfg, err := ids.NewExternalIdentityStoreConfig("accounts", "fixture", "staff", value); err == nil || cfg != nil {
 			t.Fatal("invalid backend configuration accepted")
 		}
 	}

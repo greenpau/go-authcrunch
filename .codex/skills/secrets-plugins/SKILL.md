@@ -12,7 +12,7 @@ does not authenticate users, hash passwords, authorize requests, or install
 signing keys by itself. Backend credential acquisition is also distinct from
 the password, API key, or signing material contained in the retrieved record.
 
-Read [SQLite bound secrets](references/sqlite.md) to maintain the pure-Go local
+Read [SQLite bound secrets](https://github.com/greenpau/go-authcrunch-sqlite/tree/main/secrets) to maintain the pure-Go local
 plugin, its public parser, provisioning API, and gatekeeper consumer tests.
 
 The external reference modules are:

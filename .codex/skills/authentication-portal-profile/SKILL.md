@@ -39,7 +39,7 @@ The local adapter delegates to `Database.RequestWithIdentity`. Follow
 snapshot, operation allowlist, locking, rollback and detached response contract.
 SQLite implements information/password operations with its own immediate
 transaction and immutable evidence checks; the
-[SQLite store contract](../sqlite-identity-store/SKILL.md) owns its persistence.
+[SQLite store contract](https://github.com/greenpau/go-authcrunch-sqlite/tree/main/identitystore) owns its persistence.
 Read [store capabilities](references/store-capabilities.md) for the authenticated
 capability endpoint, partial dashboard, safe administrative projection and stable
 errors. Unsupported collections must not appear as empty inventories.
@@ -90,9 +90,9 @@ boundaries through `make test-ui`; the real Chrome journey remains required.
 
 ## Acceptance and validation
 
-SQLite TLS coverage is in `profile_sqlite_e2e_test.go`, including changed
-credentials, safe DTOs, partial counts, unsupported operations, disabled features
-and real commit failures. Preserve legacy local journeys alongside it.
+Core Profile tests cover transaction-time session replacement and error
+classification. The [SQLite identity backend](https://github.com/greenpau/go-authcrunch-sqlite/tree/main/identitystore)
+owns storage-specific account, partial capability and commit-failure tests.
 
 Validation belongs in `profile_identity_test.go`, `api_origin_test.go`,
 `profile_identity_e2e_test.go`, `identity_alias_e2e_test.go`, and the identity

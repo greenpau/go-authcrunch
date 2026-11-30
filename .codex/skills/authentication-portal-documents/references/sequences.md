@@ -102,7 +102,7 @@ hold a body after HTTP 100 Continue, complete credential revocation, then verify
 both rejection and the absence of an immutable chunk left by the denied write.
 
 See [`handleAPIDocuments` and `executeDocuments`](../../../../pkg/authn/documents_http.go),
-[`Store.BindIdentity`](../../../../pkg/authn/documents/store.go), and the
+[`Store.BindIdentity`](../../../../pkg/authn/documents/backend.go), and the
 [TLS authorization journeys](../../../../pkg/authn/documents_e2e_test.go).
 
 ## Enrollment and the recovery secret
@@ -256,8 +256,8 @@ unfinished files, and is collected during allocation rather than by a janitor.
 | Cancel, expiry or quota failure | Keep the original local file. Delete a known pending allocation on cancel; expired uploads return 404, quota exhaustion 507. |
 
 See [content derivation and nonce rules](protocol.md#document-content-and-metadata),
-[`Store.Allocate`](../../../../pkg/authn/documents/store.go),
-[`PutManifest`, `PutChunk` and `Commit`](../../../../pkg/authn/documents/transfer.go),
+[`Store.Allocate`](../../../../pkg/authn/documents/backend.go),
+[`PutManifest`, `PutChunk` and `Commit`](../../../../pkg/authn/documents/backend.go),
 and the [client nonce/retry tests](../../../../pkg/authn/ui/testdata/documents_client_test.cjs).
 
 ## List and authenticate a download
@@ -365,7 +365,7 @@ sizes, timings and sharing relationships remain observable. Durable recipient
 keys do not provide forward secrecy for historical documents.
 
 See [envelope derivation](protocol.md#recipient-envelopes),
-[`Store.Share`](../../../../pkg/authn/documents/transfer.go), and
+[`Store.Share`](../../../../pkg/authn/documents/backend.go), and
 [sharing/isolation store tests](../../../../pkg/authn/documents/store_test.go).
 
 ## Revoke a share or delete a document
@@ -405,7 +405,7 @@ Deleting an already missing file returns 404. A recipient cannot delete the
 owner's file or list its other recipients. Key reset is broader than either
 operation and has the separate confirmation flow below.
 
-See [`Recipients`, `Revoke`, `Delete` and `GetChunk`](../../../../pkg/authn/documents/transfer.go)
+See [`Recipients`, `Revoke`, `Delete` and `GetChunk`](../../../../pkg/authn/documents/backend.go)
 and the [TLS owner/recipient authorization tests](../../../../pkg/authn/documents_e2e_test.go).
 
 ## Destructive reset after key loss
@@ -458,7 +458,7 @@ new registration. Reset cannot recover lost owned documents and does not free
 the permanent source reservation or permit a new backend to claim the UUID.
 
 See [`executeDocuments`](../../../../pkg/authn/documents_http.go),
-[`Store.ResetKey`](../../../../pkg/authn/documents/store.go), and the
+[`Store.ResetKey`](../../../../pkg/authn/documents/backend.go), and the
 [TLS account-switch and stale-reset tests](../../../../pkg/authn/documents_e2e_test.go).
 
 ## Keeping diagrams, implementation and tests aligned

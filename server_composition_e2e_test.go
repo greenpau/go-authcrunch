@@ -66,6 +66,7 @@ type serverCompositionFixture struct {
 	body                                          []string
 	cookies                                       []string
 	configure                                     []func(*authcrunch.Config)
+	options                                       authcrunch.ServerOptions
 }
 
 type compositionResponse struct {
@@ -76,9 +77,14 @@ type compositionResponse struct {
 
 func newServerCompositionFixture(t *testing.T, custom bool, configure ...func(*authcrunch.Config)) *serverCompositionFixture {
 	t.Helper()
+	return newServerCompositionFixtureWithOptions(t, custom, authcrunch.ServerOptions{}, configure...)
+}
+
+func newServerCompositionFixtureWithOptions(t *testing.T, custom bool, options authcrunch.ServerOptions, configure ...func(*authcrunch.Config)) *serverCompositionFixture {
+	t.Helper()
 	dir := t.TempDir()
 	f := &serverCompositionFixture{stateFile: filepath.Join(dir, "applications.json"), usersFile: filepath.Join(dir, "users.json"), keyFile: filepath.Join(dir, "oidc.pem")}
-	f.configure = configure
+	f.configure, f.options = configure, options
 	db, err := identity.NewDatabase(f.usersFile)
 	if err != nil {
 		t.Fatal(err)
@@ -251,7 +257,7 @@ func (f *serverCompositionFixture) replace(t *testing.T, export bool, secret str
 		}
 		old = nil
 	}
-	runtime, err := authcrunch.NewServer(&restored, zap.NewNop())
+	runtime, err := authcrunch.NewServerWithOptions(&restored, zap.NewNop(), f.options)
 	if err != nil {
 		t.Fatal(err)
 	}

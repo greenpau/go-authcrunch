@@ -37,13 +37,13 @@ bearer JWTs, or opt legacy remote/third-party authenticators into fresh checks.
 
 ## SQLite API keys
 
-`plugins/credential-authenticators/sqlite` implements API keys only; Basic always
+[The SQLite credentials plugin](https://github.com/greenpau/go-authcrunch-sqlite/tree/main/credentials) implements API keys only; Basic always
 rejects and clears stale response data. Password accounts belong to identity
 stores. Import its public parser and call
 `NewSQLiteCredentialsConfigFromDirectives([]string)` with `name`, `path`, `realm`,
 and optional `timeout`, each exactly once with one value. Name/realm are required;
 path is absolute; timeout defaults to 1s and accepts 1ms through 30s. Parsing is
-pure. `sqlite.New(ctx, config)` snapshots validated settings.
+pure. `credentials.New(ctx, config)` snapshots validated settings.
 
 Trusted provisioning calls `Issue(ctx, subject, email, roles, expires)` to obtain
 a generated 256-bit base64url key after commit. No caller-selected weak key or
@@ -62,7 +62,7 @@ claims. Database failures return no fallback identity. API keys are bearer
 credentials: hosts require TLS, safe header logging, and request admission limits.
 
 `GetConfig` exposes only name/kind/realm identifiers. `Close` belongs to the host.
-Read [private SQLite backends](../plugin-development/references/sqlite-backends.md)
+Read [private SQLite backends](https://github.com/greenpau/go-authcrunch-sqlite/blob/main/DEVELOPER.md)
 for pure-Go, local POSIX, private-file, schema, transaction, and uncertain-commit
 contracts. This plugin owns a distinct database application and cannot share a
 file with other category schemas. Multiple instances may share the same database
@@ -88,7 +88,7 @@ independent bearer-token behavior. Retain the remote authenticator and ordinary
 cache regressions alongside these portal tests.
 
 ```
-make test TEST_DIR='./plugins/credential-authenticators/sqlite/... ./pkg/authproxy ./pkg/authz/... ./pkg/requests ./pkg/user ./internal/tag'
+make test TEST_DIR='./pkg/authproxy ./pkg/authz/... ./pkg/requests ./pkg/user ./internal/tag'
 ```
 
 Run plugin units/parser/public E2E with CGO_ENABLED=0 separately from the

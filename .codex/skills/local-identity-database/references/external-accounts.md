@@ -14,7 +14,7 @@ their shared dispatchers. Their remaining legacy settings have no full body
 parser; the new attachment grammar is owned solely by the reusable parser.
 The SQLite ticket provider's parser delegates this clause too.
 
-Every built-in OAuth, SAML, LDAP and SQLite ticket instance owns an
+Every built-in OAuth, SAML and LDAP provider, as well as each external SQLite ticket instance, owns an
 `attachment.Attachment` and exposes `attachment.Consumer.IdentityAttachment`.
 `ids.BindIdentityAttachment(backend, stores)` resolves explicit targets to one
 configured concrete `*local.IdentityStore`, rejecting missing, ambiguous or

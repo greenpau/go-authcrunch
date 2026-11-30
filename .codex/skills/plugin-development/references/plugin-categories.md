@@ -86,7 +86,7 @@ transaction and challenge-policy checks to the selected identity store when its
 kind matches the authentication method, including injected SQLite stores.
 `WithRefreshIdentity` provides the transaction; stores without it retain their
 legacy nontransactional behavior. The
-[SQLite owner](../../sqlite-identity-store/SKILL.md) defines password-only support,
+[SQLite owner](https://github.com/greenpau/go-authcrunch-sqlite/tree/main/identitystore) defines password-only support,
 immutable evidence, enrollment replay protection and portal acceptance.
 
 **Acceptance:** real login through the selected realm; unknown, disabled, and
@@ -117,7 +117,7 @@ and factory support `oauth` and `saml`. Optional `idp.HTTPLoginProvider` supplie
 a typed Login result and a declared browser-cookie name through the canonical
 `/provider/<realm>` route and login icon. The portal checks the boundary and signs
 validated identity; the backend owns protocol verification, expiry and replay.
-The [SQLite ticket provider](../../sqlite-ticket-provider/SKILL.md) implements this
+The [SQLite ticket provider](https://github.com/greenpau/go-authcrunch-sqlite/tree/main/ticket) implements this
 capability with trusted application issuance and browser-bound consumption.
 Root embedders derive `idp.ExternalIdentityProviderConfig` from normalized backend
 configuration and inject the matching ready handle through
@@ -220,7 +220,7 @@ recognize concrete email and file providers. `Config.AddProvider(name, Provider)
 binds caller-owned runtime backends before Validate; bindings are not serialized.
 Registration's [delivery selection](../../../../pkg/registry/local_user_registry.go)
 consumes these generic providers in addition to built-in email/file handling.
-The [SQLite outbox](../../sqlite-messaging/SKILL.md) supplies durable acceptance
+The [SQLite outbox](https://github.com/greenpau/go-authcrunch-sqlite/tree/main/messaging) supplies durable acceptance
 and trusted worker claim/acknowledgement operations. It does not deliver SMTP.
 
 **Implementation contract:** specify typed sender/destination configuration,
@@ -249,7 +249,7 @@ Its context controls the actual connection, including handshake and submission;
 do not emulate cancellation by abandoning a goroutine around legacy `Send`.
 Delivery may have succeeded before a transport error, so queue consumers still
 need at-least-once handling. The
-[SQLite messaging owner](../../sqlite-messaging/SKILL.md) defines exact lease
+[SQLite messaging owner](https://github.com/greenpau/go-authcrunch-sqlite/tree/main/messaging) defines exact lease
 expiry, configuration validation and worker ownership.
 
 ## Registration workflows
@@ -273,7 +273,7 @@ does not construct or activate the plugin; callers supply a ready provider.
 configurations, and [NewServer](../../../../server.go) constructs their runtimes
 with `NewRuntime`. Custom providers use `Config.ExternalUserRegistries` derived
 descriptors and borrowed `ServerOptions.UserRegistries` bindings. The
-[SQLite registration owner](../../sqlite-registration/SKILL.md) describes pure
+[SQLite registration owner](https://github.com/greenpau/go-authcrunch-sqlite/tree/main/registration) describes pure
 validation, explicit selection, readiness, fingerprints and ownership. Both root
 injections and directly attached providers remain caller-owned; `Portal.Close`
 does not close registries.
@@ -282,7 +282,7 @@ The portal's [confirmation handler](../../../../pkg/authn/handle_register.go)
 uses optional `registry.ConfirmationProvider` before any legacy pending-entry
 read/delete/AddUser calls. Success means a confirmed enabled account and produces
 a 303 to login; failure does not fall through or send an admin approval notice.
-The [SQLite workflow](../../sqlite-registration/SKILL.md) binds hashed pending
+The [SQLite workflow](https://github.com/greenpau/go-authcrunch-sqlite/tree/main/registration) binds hashed pending
 credentials to the SQLite account store, creates idempotently, and queues
 confirmation through the SQLite outbox. Its two database files use recoverable
 enrollment IDs, not a claimed cross-file transaction.
@@ -323,12 +323,10 @@ an immutable `ActiveStore` combining those capabilities. Root descriptors
 (`Config.ExternalRefreshStores`) and runtime handles
 (`ServerOptions.RefreshStores`) remain separate; handles are borrowed.
 
-The working [SQLite reference](../../session-and-refresh-storage/SKILL.md) lives
-at `plugins/session-and-refresh-storage/sqlite`. Its public parser configures a
-dedicated local database shared by compatible clients and processes. It supports
-atomic rotation, fresh-login replacement, liveness checks, and durable replay
-revocation. TLS, process, and external-module consumers exercise engine injection;
-public root/standalone TLS consumers exercise optional managed selection.
+The [SQLite refresh plugin](https://github.com/greenpau/go-authcrunch-sqlite/tree/main/refreshstore) uses a local database shared
+by compatible clients and processes. The storage plugin owns its parser,
+database migration and storage-specific consumer tests. Core verifies the
+portable refresh binding and publication behavior.
 
 The [portal integration](../../../../pkg/authn/token_refresh_runtime.go) owns a
 `MemoryStore` when `TokenRefreshConfig.Store` is empty. A named selection requires
@@ -373,7 +371,7 @@ illustrate the required atomic replacement behavior.
 `documents.Factory`. An embedding server supplies named factories in
 `ServerOptions.DocumentsFactories`. A direct portal supplies its selected
 `PortalParameters.DocumentsFactory`. The portal config uses `Documents.Store`
-with `API.DocumentsEnabled`. SQLite uses a dedicated `Documents.Database`.
+with `API.DocumentsEnabled`. The host owns the selected backend’s storage configuration.
 The portal owns the opened handle and validates identity realms before setup.
 
 **Backend contract:** preserve the stable portal ID, immutable account UUID

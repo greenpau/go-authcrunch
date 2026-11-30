@@ -18,15 +18,10 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"reflect"
 	"slices"
 
 	"github.com/greenpau/go-authcrunch/pkg/authn/documents"
 )
-
-func selectedDocumentsStore(config *PortalConfig) bool {
-	return config.API != nil && config.API.DocumentsEnabled && config.Documents != nil && config.Documents.Store != ""
-}
 
 func (p *Portal) configureDocuments(factory documents.Factory) error {
 	if p.config.API == nil || !p.config.API.DocumentsEnabled {
@@ -70,31 +65,44 @@ func (p *Portal) configureDocuments(factory documents.Factory) error {
 
 func openDocuments(factory documents.Factory, config documents.Config, portal string) (documents.Backend, error) {
 	if factory == nil {
-		return documents.Open(context.Background(), config, portal)
+		return nil, documents.ErrConfig
 	}
 	config.Realms = slices.Clone(config.Realms)
 	store, err := factory(context.Background(), config, portal)
-	if store == nil || nilDocumentsStore(store) {
+	if store == nil {
 		if err == nil {
 			err = documents.ErrConfig
 		}
 		return nil, err
 	}
-	if err == nil && !documents.ValidID(store.PortalID()) {
-		err = documents.ErrConfig
+	if err == nil {
+		err = validateDocumentsStore(store)
 	}
 	if err != nil {
-		return nil, errors.Join(err, store.Close())
+		return nil, errors.Join(err, closeRejectedDocumentsStore(store))
 	}
 	return store, nil
 }
 
-func nilDocumentsStore(store documents.Backend) bool {
-	value := reflect.ValueOf(store)
-	switch value.Kind() {
-	case reflect.Pointer, reflect.Map, reflect.Slice, reflect.Func, reflect.Chan:
-		return value.IsNil()
-	default:
-		return false
+// A misconfigured factory can return a typed nil interface. Contain calls to
+// its descriptor and rejected-handle cleanup at the construction boundary.
+func validateDocumentsStore(store documents.Backend) (err error) {
+	defer func() {
+		if recover() != nil {
+			err = documents.ErrConfig
+		}
+	}()
+	if !documents.ValidID(store.PortalID()) {
+		return documents.ErrConfig
 	}
+	return nil
+}
+
+func closeRejectedDocumentsStore(store documents.Backend) (err error) {
+	defer func() {
+		if recover() != nil {
+			err = documents.ErrConfig
+		}
+	}()
+	return store.Close()
 }

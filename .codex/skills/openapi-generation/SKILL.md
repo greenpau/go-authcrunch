@@ -44,25 +44,14 @@ ordering, revocation, expiry and consent even when the JSON shape stays stable.
 
 `assets/openapi/reviewed-sources.yaml` fingerprints local contract inputs.
 Generation, ordinary Go tests and CI reject added/changed/removed inputs.
-The inventory also includes the SQLite account store and its reusable parser:
-identity-bound Profile, safe admin DTOs, capability discovery and Documents
-admission depend on its proof, transaction and metadata contracts. Maintain the
-CLI isolated-checkout inventory and drift tests for this owner.
-The inventory also includes the SQLite OAuth login store, registration workflow
-and their private SQLite helper, plus messaging transports and the SQLite outbox:
-durable acceptance and delivery failures affect registration, and persistence
-and migration affect OAuth callback
-completion and confirmation-to-login navigation.
-The shared bounded access-claims codec and RSA-PSS signing backend are included
-because selected signing affects portal issuance, strict verification and public
-discovery. Keep ordinary KMS and selected-profile behavior distinct in the YAML.
-The managed SQLite refresh backend is also an HTTP contract owner: exact schema
-migration, generation retirement and commit uncertainty affect whether login,
-renewal, logout and cross-device completion may acknowledge authority. Review
-its parser, metadata, active views, private DTO and migration alongside core
-publication and transport handlers; include it in the isolated CLI checkout and
-source-drift controls. Root/portal borrowed ownership and changing configuration
-epochs are specified by the
+The inventory fingerprints the core identity, Profile, admin DTO, capabilities,
+Documents, OAuth login, registration, and messaging boundaries. Backend
+implementations in separate modules own their persistence, migration, and
+backend-specific contract tests. Core fingerprints the shared storage error
+classes because availability and uncertain commits affect HTTP publication.
+Keep the shared bounded access-claims codec and RSA-PSS signing backend in
+the inventory. Root and portal borrowed refresh ownership and changing
+configuration epochs follow the
 [managed refresh contract](../refresh-token-implementation/references/managed-storage.md).
 
 An uncertain refresh-store commit is an unavailable result even when joined with

@@ -20,7 +20,6 @@ import (
 	"crypto/sha256"
 	"encoding/base64"
 	"encoding/json"
-	"os"
 	"os/exec"
 	"testing"
 	"time"
@@ -61,13 +60,10 @@ func runDocumentsBrowserEncryption(t *testing.T, f *documentsE2E) {
 	if json.Unmarshal(output, &result) != nil || !result.Passed || result.Chunks != 2 {
 		t.Fatal("browser did not confirm encryption journey")
 	}
-	raw, err := os.ReadFile(f.database)
-	if err != nil {
-		t.Fatal(err)
-	}
+	raw := f.retainedCiphertext()
 	for _, secret := range []string{"sensitive-budget-2026.txt", "Private file body invisible to TLS inspection"} {
 		if bytes.Contains(raw, []byte(secret)) {
-			t.Fatal("plaintext persisted in Documents database")
+			t.Fatal("plaintext reached the Documents backend")
 		}
 	}
 }

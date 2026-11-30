@@ -83,7 +83,7 @@ func newRefMap() refMap {
 // back to memory for a configured but missing OAuth store.
 type ServerOptions struct {
 	// DocumentsFactories open fresh, portal-owned backends for named Documents
-	// stores. A configured external store never falls back to SQLite.
+	// stores. Every enabled Documents portal requires its own named factory.
 	DocumentsFactories map[string]documents.Factory `json:"-" xml:"-" yaml:"-"`
 	// RefreshStores are borrowed managed handles for exactly the declared stores.
 	// Their activated views remain borrowed and are never closed by the root.

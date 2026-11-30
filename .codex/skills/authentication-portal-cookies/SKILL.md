@@ -137,7 +137,7 @@ at capacity, refuses live duplicates and never evicts live flows for admission.
 portal configuration. Exhaustion returns 503 from ordinary, connected-provider
 and JSON starts. Existing flows remain usable after refusal.
 
-Use [sqlite-ticket-provider](../sqlite-ticket-provider/SKILL.md) to maintain
+Use [sqlite-ticket-provider](https://github.com/greenpau/go-authcrunch-sqlite/tree/main/ticket) to maintain
 provider-owned HTTP login binding cookies and trusted ticket federation.
 Its independently configured cookie_name defaults AUTHP_PROVIDER_SESSION_ID;
 it does not inherit a portal prefix. It is always Secure/HttpOnly, host-only,

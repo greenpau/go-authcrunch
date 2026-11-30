@@ -7,9 +7,9 @@ handlers, serializers, validators and configuration. All evidence paths are
 relative to this checkout. The reviewed source inventory fingerprints root
 configuration/runtime, `pkg/httpserver`, `cmd/authdb`, authentication/authorization,
 wire models, identity stores/providers, OIDC, keys, registry, challenges, tagging,
-random encodings, `pkg/portalpath`, the SQLite account and ticket HTTP providers and utility
-validators. It detects newly added handlers and
-ignores tests. Review external dependency changes separately.
+random encodings, `pkg/portalpath`, portable storage errors, and utility
+validators. It detects newly added handlers and ignores tests. Review external
+dependency changes separately.
 Redirect policy, URL construction/sanitization, forwarded-address helpers and
 their WAF validators are also contract inputs: changing these can alter browser
 destinations, issuer URLs, origin checks and cookie domains without editing a
@@ -34,13 +34,13 @@ it inherits the same document server as portal federation and the other APIs.
 | Refresh/session/logout | `pkg/authn/handle_api_refresh_token.go`, `token_refresh_*.go`, `pkg/authn/cookie/*.go` | Body/cookie transport, exact HTTPS origin, CSRF header, preconditions, replay, capacity and invalidation |
 | Claims/beacon | `pkg/authn/handle_json_whoami.go`, `handle_json_beacon.go`, `handle_http_whoami.go`, `pkg/util/request_id.go` | Exact Accept negotiation, HTML redirects versus JSON denial, custom/transformed claims, probe precedence, raw `OK` with JSON media type |
 | Public signing keys | `pkg/authn/handle_http_jwks.go`, `pkg/kms/*` | Public GET/HEAD, first eligible signer, HMAC-only absence, no secrets/export dependency, empty errors |
-| Profile/capabilities | `pkg/authn/handle_api_profile.go`, `handle_api_capabilities.go`, `api_*.go`, `profile_auth_challenges.go`, `pkg/identity/*`, `plugins/identity-stores/sqlite/*` | Exact stored login and canonical identity, backend support versus configuration/permission, kind discriminator, partial counts, credential ownership and transaction-time session validation |
-| Documents | `pkg/authn/documents*.go`, `pkg/authn/documents/*`, `pkg/authn/documents/client/crypto.mjs` | GET/PUT/POST/DELETE resource paths; path/query parameters and direct JSON write fields; exact immutable local/SQLite account IDs; browser-encrypted vault/content, chunk transactions, sharing and key reset |
+| Profile/capabilities | `pkg/authn/handle_api_profile.go`, `handle_api_capabilities.go`, `api_*.go`, `profile_auth_challenges.go`, `pkg/identity/*`, `pkg/storage/errors.go` | Exact stored login and canonical identity, backend support versus configuration/permission, kind discriminator, partial counts, credential ownership and transaction-time session validation |
+| Documents | `pkg/authn/documents*.go`, `pkg/authn/documents/*`, `pkg/authn/documents/client/crypto.mjs` | GET/PUT/POST/DELETE resource paths, direct write fields, exact immutable account IDs, named storage factories, browser-encrypted vault and content, chunk transactions, sharing and key reset |
 | Administration | `pkg/authn/handle_api_{list_realms,list_users,realm_info,reload_realm,crud_user,metadata,private_keys}.go`, `pkg/identity/*` | Feature flags, administrator role, per-operation JSON, status within HTTP 200, key export formats and independent public JWKS |
 | System | `pkg/authn/handle_api_system.go`, `pkg/system/*` | AuthCrunch encrypted wire content and footer key ID, encrypted authenticated success, JSON error envelopes on failure |
 | Portal OpenID Provider | `pkg/oidc/*`, local `caddyfile_oauth_application.go`, `caddyfile_authn_oidc.go` | Discovery versus portal JWKS, Authorization Code/PKCE, client auth, consent, opaque access tokens, rotating OP refresh, revoke, registered redirect trust |
 | Cross-device | `pkg/authn/cross_device*.go` | Explicit approval, requester/approver browser binding, code and secret, CSRF, polls, terminal states, one-time cookie issuance |
-| Injected HTTP provider | `pkg/authn/handle_provider_login.go`, `pkg/idp/http_login.go`, `plugins/identity-providers/sqlite/provider.go`, `plugins/identity-providers/sqlite/config.go` | GET-only realm route, provider-owned query/proof, HTML negotiation, safe results/cookies, federated evidence and configured mount admission |
+| Injected HTTP provider | `pkg/authn/handle_provider_login.go`, `pkg/idp/http_login.go` | GET-only realm route, provider-owned query/proof, HTML negotiation, safe results/cookies, federated evidence and configured mount admission |
 | Browser/federation | `pkg/authn/handle_http_*.go`, `handle_basic_login.go`, `pkg/idp/oauth/*`, `pkg/idp/saml/*` | HTML and redirects, sandbox form challenge, provider callbacks, RelayState/browser binding, browser-only evidence |
 | Registration/SSO | `pkg/authn/handle_register.go`, `handle_http_apps_sso.go`, `pkg/sso/*`, `pkg/registry/*` | Required registration realm (bare `/register` has no default), acknowledgement form versus code submission, form results, reachable metadata versus unimplemented assume handlers |
 | Direct OAuth | `pkg/authz/oauth*.go`, root server delegation | Protected-app callback and logout, own cookie/CSRF/origin boundary; never a fictional fixed REST authorize resource |

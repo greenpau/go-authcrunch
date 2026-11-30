@@ -39,11 +39,10 @@ properties:
     items:
       type: string
       description: Stored role name, including any organization prefix.
-    description: Added by local and SQLite admin user lists; omitted by profile metadata. These are stored roles,
+    description: Added by admin user lists; omitted by profile metadata. These are stored roles,
       before portal transforms.
 description: Account metadata projection. name and email are display strings; this projection excludes
   stored credential records.
 x-source-files:
 - pkg/identity/user.go
 - pkg/authn/profile_capabilities.go
-- plugins/identity-stores/sqlite/store.go

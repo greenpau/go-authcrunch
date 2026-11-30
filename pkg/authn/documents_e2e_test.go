@@ -16,6 +16,7 @@ package authn_test
 
 import (
 	"bytes"
+	"context"
 	"crypto/ecdh"
 	"crypto/rand"
 	"crypto/sha256"
@@ -52,14 +53,16 @@ import (
 )
 
 type documentsE2E struct {
-	server         *httptest.Server
-	client         *http.Client
-	base, database string
-	declaredMount  string
-	mu             sync.RWMutex
-	portal         *authn.Portal
-	store          ids.IdentityStore
-	newPortal      func() *authn.Portal
+	server                  *httptest.Server
+	client                  *http.Client
+	base, identityDirectory string
+	retainedCiphertext      func() []byte
+	factoryCalls            int
+	declaredMount           string
+	mu                      sync.RWMutex
+	portal                  *authn.Portal
+	store                   ids.IdentityStore
+	newPortal               func() *authn.Portal
 }
 
 func TestE2EDocumentsRejectsReplacedSessionToken(t *testing.T) {
@@ -127,12 +130,13 @@ func newDocumentsE2E(t *testing.T, base string, enabled bool, customize ...func(
 	if err := store.Configure(); err != nil {
 		t.Fatal(err)
 	}
-	return newDocumentsRuntime(t, base, enabled, store, filepath.Join(dir, "documents.db"), customize...)
+	return newDocumentsRuntime(t, base, enabled, store, dir, customize...)
 }
 
-func newDocumentsRuntime(t *testing.T, base string, enabled bool, store ids.IdentityStore, database string, customize ...func(*authn.PortalConfig)) *documentsE2E {
+func newDocumentsRuntime(t *testing.T, base string, enabled bool, store ids.IdentityStore, identityDirectory string, customize ...func(*authn.PortalConfig)) *documentsE2E {
 	t.Helper()
-	f := &documentsE2E{base: base, store: store, database: database}
+	open, ciphertext := tests.NewDocumentsStoreFixture()
+	f := &documentsE2E{base: base, store: store, identityDirectory: identityDirectory, retainedCiphertext: ciphertext}
 
 	f.server = httptest.NewUnstartedServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
@@ -160,7 +164,7 @@ func newDocumentsRuntime(t *testing.T, base string, enabled bool, store ids.Iden
 	t.Cleanup(f.server.Close)
 	origin := "https://" + f.server.Listener.Addr().String()
 	f.newPortal = func() *authn.Portal {
-		statements := [][]string{{"database", f.database}, {"public", "origin", origin}, {"base", "path", base}, {"realms", "local"}, {"max", "file", "bytes", "4194304"}, {"max", "user", "bytes", "8388608"}, {"max", "total", "bytes", "16777216"}, {"max", "user", "files", "4"}, {"max", "recipients", "2"}}
+		statements := [][]string{{"store", "fixture-vault"}, {"public", "origin", origin}, {"base", "path", base}, {"realms", "local"}, {"max", "file", "bytes", "4194304"}, {"max", "user", "bytes", "8388608"}, {"max", "total", "bytes", "16777216"}, {"max", "user", "files", "4"}, {"max", "recipients", "2"}}
 		encoded := []string{}
 		if enabled {
 			encoded = append(encoded, cfgutil.EncodeArgs([]string{"enable", "documents", "api"}))
@@ -179,7 +183,14 @@ func newDocumentsRuntime(t *testing.T, base string, enabled bool, store ids.Iden
 		for _, change := range customize {
 			change(portalConfig)
 		}
-		portal, err := authn.NewPortal(authn.PortalParameters{Config: portalConfig, Logger: zap.NewNop(), IdentityStores: []ids.IdentityStore{f.store}})
+		params := authn.PortalParameters{Config: portalConfig, Logger: zap.NewNop(), IdentityStores: []ids.IdentityStore{f.store}}
+		if portalConfig.API != nil && portalConfig.API.DocumentsEnabled {
+			params.DocumentsFactory = func(ctx context.Context, config documents.Config, name string) (documents.Backend, error) {
+				f.factoryCalls++
+				return open(ctx, config, name)
+			}
+		}
+		portal, err := authn.NewPortal(params)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -638,30 +649,26 @@ func TestE2EDocumentsConfigurationRejectsOriginAliases(t *testing.T) {
 	file := f.ready(t, token, key)
 	for _, origin := range []string{f.server.URL + "#", "https://portal.example.test:", "https://portal.example.test:0443", "https://portal.example.test:65536", "https://bücher.example", "https://127.1"} {
 		t.Run(origin, func(t *testing.T) {
-			dir := t.TempDir()
-			if err := os.Chmod(dir, 0700); err != nil {
-				t.Fatal(err)
-			}
-			database := filepath.Join(dir, "documents.db")
 			var input []string
-			for _, args := range [][]string{{"enable", "documents", "api"}, {"documents", "api", "database", database}, {"documents", "api", "public", "origin", origin}, {"documents", "api", "realms", "local"}} {
+			for _, args := range [][]string{{"enable", "documents", "api"}, {"documents", "api", "store", "fixture-vault"}, {"documents", "api", "public", "origin", origin}, {"documents", "api", "realms", "local"}} {
 				input = append(input, cfgutil.EncodeArgs(args))
 			}
 			if settings, err := documentsparser.NewDocumentsAPIConfigFromDirectives(input); err == nil || settings != nil {
 				t.Fatal("public parser accepted a browser origin alias")
 			}
 			// Direct serialized config must enforce the same boundary before
-			// provisioning or permanently binding a new database.
-			config := &authn.PortalConfig{Name: "documents-invalid-origin", IdentityStores: []string{f.store.GetName()}, RawCryptoKeyStoreConfig: []string{e2eRSAKey}, API: &authn.APIConfig{DocumentsEnabled: true}, Documents: &documents.Config{Database: database, PublicOrigin: origin, Realms: []string{"local"}}}
-			portal, err := authn.NewPortal(authn.PortalParameters{Config: config, Logger: zap.NewNop(), IdentityStores: []ids.IdentityStore{f.store}})
+			// opening or permanently binding a new store.
+			config := &authn.PortalConfig{Name: "documents-invalid-origin", IdentityStores: []string{f.store.GetName()}, RawCryptoKeyStoreConfig: []string{e2eRSAKey}, API: &authn.APIConfig{DocumentsEnabled: true}, Documents: &documents.Config{Store: "fixture-vault", PublicOrigin: origin, Realms: []string{"local"}}}
+			factory := func(context.Context, documents.Config, string) (documents.Backend, error) {
+				t.Fatal("rejected configuration opened a Documents store")
+				return nil, nil
+			}
+			portal, err := authn.NewPortal(authn.PortalParameters{Config: config, Logger: zap.NewNop(), IdentityStores: []ids.IdentityStore{f.store}, DocumentsFactory: factory})
 			if portal != nil {
 				portal.Close()
 			}
 			if err == nil || portal != nil {
 				t.Fatal("portal accepted a browser origin alias")
-			}
-			if _, err := os.Stat(database); !os.IsNotExist(err) {
-				t.Fatal("rejected configuration provisioned a Documents database")
 			}
 		})
 	}
@@ -669,7 +676,7 @@ func TestE2EDocumentsConfigurationRejectsOriginAliases(t *testing.T) {
 	// because the parser joins its argument tokens. The surrounding settings
 	// are otherwise sufficient to provision a working portal.
 	var input []string
-	for _, args := range [][]string{{"enable", "documents", "api"}, {"documents", "api", "database", f.database}, {"documents", "api", "public", "origin", f.server.URL}, {"documents", "api", "base", "path", f.base}, {"documents", "api", "realms", "local"}, {"documents", "api", "max file bytes", "1024"}} {
+	for _, args := range [][]string{{"enable", "documents", "api"}, {"documents", "api", "store", "fixture-vault"}, {"documents", "api", "public", "origin", f.server.URL}, {"documents", "api", "base", "path", f.base}, {"documents", "api", "realms", "local"}, {"documents", "api", "max file bytes", "1024"}} {
 		input = append(input, cfgutil.EncodeArgs(args))
 	}
 	if settings, err := documentsparser.NewDocumentsAPIConfigFromDirectives(input); err == nil || settings != nil {
@@ -706,14 +713,14 @@ func TestE2EDocumentsDisabledNamespace(t *testing.T) {
 				t.Fatal(err)
 			}
 		}},
-		{"invalid unused storage", func(c *authn.PortalConfig) { c.Documents.Database = "relative/unavailable" }},
+		{"invalid unused storage", func(c *authn.PortalConfig) { c.Documents.Store = " invalid " }},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			f := newDocumentsE2E(t, "/", false, tc.configure)
 			for _, path := range []string{"", "/bootstrap", "/unknown/api/logout", "/files"} {
 				f.raw(t, "", "POST", path, `{}`, 404)
 			}
-			if _, err := os.Stat(f.database); !os.IsNotExist(err) {
+			if f.factoryCalls != 0 {
 				t.Fatal("disabled documents provisioned storage")
 			}
 		})
@@ -727,11 +734,11 @@ func TestE2EDocumentsRejectsCollidingIdentityStore(t *testing.T) {
 	file := f.ready(t, token, key)
 	// A distinct authoritative database containing a copied UUID must not inherit
 	// ownership merely because its login and ID happen to match.
-	raw, err := os.ReadFile(filepath.Join(filepath.Dir(f.database), "users.json"))
+	raw, err := os.ReadFile(filepath.Join(f.identityDirectory, "users.json"))
 	if err != nil {
 		t.Fatal(err)
 	}
-	copied := filepath.Join(filepath.Dir(f.database), "other-users.json")
+	copied := filepath.Join(f.identityDirectory, "other-users.json")
 	if err := os.WriteFile(copied, raw, 0600); err != nil {
 		t.Fatal(err)
 	}

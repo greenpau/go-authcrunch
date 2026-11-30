@@ -12,7 +12,7 @@ post:
 
 
     The kind discriminator selects the operation. All operations are POST here. Maximum body is 1 MiB;
-    malformed JSON is 400, oversized bodies are 413 and unsupported media is 415. Unsupported backends or operations return 501 with code unsupported_capability. SQLite supports information, diagnostics, partial dashboard and password changes; credential collections and login-policy changes remain unsupported. GET /api/capabilities reports support independently of feature enablement. Missing/foreign
+    malformed JSON is 400, oversized bodies are 413 and unsupported media is 415. Unsupported backends or operations return 501 with code unsupported_capability. GET /api/capabilities reports support independently of feature enablement. Missing/foreign
     key lookup can be 500. Policy preview conflict is 409. Storage failures return 503; commit_uncertain forbids automatic mutation replay. Successful mutations can invalidate refresh,
     OIDC and profile evidence. Read status and reauthentication_required; recover with a fresh login,
     not a refresh retry. Earlier origin/role/access-token rejections use the PortalError shape.

@@ -16,15 +16,24 @@ package documents
 
 import (
 	"context"
-	"errors"
+
+	"github.com/greenpau/go-authcrunch/pkg/storage"
 )
 
 // ErrUnavailable indicates that the operation could not establish its result.
-var ErrUnavailable = errors.New("documents storage unavailable")
+var ErrUnavailable error = backendError{"documents storage unavailable", storage.ErrUnavailable}
 
 // ErrCommitUncertain indicates that a mutation may already have committed.
 // Reconcile through authenticated reads before retrying a non-idempotent write.
-var ErrCommitUncertain = errors.New("documents transaction outcome uncertain")
+var ErrCommitUncertain error = backendError{"documents transaction outcome uncertain", storage.ErrCommitUncertain}
+
+type backendError struct {
+	message string
+	kind    error
+}
+
+func (e backendError) Error() string { return e.message }
+func (e backendError) Unwrap() error { return e.kind }
 
 // Backend persists encrypted File Vault records in one bound portal. Callers
 // authenticate and transactionally revalidate the caller before binding its
@@ -55,5 +64,3 @@ type Backend interface {
 // configuration and portal name. It must reject an incompatible existing
 // binding and leave a failed construction without a published handle.
 type Factory func(ctx context.Context, config Config, portalName string) (Backend, error)
-
-var _ Backend = (*Store)(nil)

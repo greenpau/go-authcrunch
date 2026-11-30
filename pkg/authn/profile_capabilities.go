@@ -19,9 +19,9 @@ import (
 	"errors"
 	"net/http"
 
-	"github.com/greenpau/go-authcrunch/internal/sqlitedb"
 	"github.com/greenpau/go-authcrunch/pkg/identity"
 	"github.com/greenpau/go-authcrunch/pkg/requests"
+	"github.com/greenpau/go-authcrunch/pkg/storage"
 )
 
 func profileOperationSupported(c identity.StoreCapabilities, kind string) bool {
@@ -51,10 +51,10 @@ func profileBackendError(w http.ResponseWriter, rr *requests.Request, resp map[s
 	status, code := fallback, "operation_failed"
 	switch {
 	// Storage/commit uncertainty takes precedence over joined denial errors.
-	case errors.Is(err, sqlitedb.ErrCommitUncertain):
+	case errors.Is(err, storage.ErrCommitUncertain):
 		status, code = http.StatusServiceUnavailable, "commit_uncertain"
-	case errors.Is(err, sqlitedb.ErrUnavailable), errors.Is(err, context.DeadlineExceeded), errors.Is(err, context.Canceled):
-		// SQLite preserves context errors when its transaction/lock budget ends.
+	case errors.Is(err, storage.ErrUnavailable), errors.Is(err, context.DeadlineExceeded), errors.Is(err, context.Canceled):
+		// A backend can preserve context errors when its operation budget ends.
 		// They are backend failures, even when a mutation uses a 400 fallback.
 		status, code = http.StatusServiceUnavailable, "storage_unavailable"
 	case errors.Is(err, identity.ErrIdentityRequestDenied), errors.Is(err, identity.ErrRefreshIdentityDenied):

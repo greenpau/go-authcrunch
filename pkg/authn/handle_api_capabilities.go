@@ -22,11 +22,11 @@ import (
 	"net/http"
 	"slices"
 
-	"github.com/greenpau/go-authcrunch/internal/sqlitedb"
 	"github.com/greenpau/go-authcrunch/pkg/authn/enums/role"
 	"github.com/greenpau/go-authcrunch/pkg/identity"
 	"github.com/greenpau/go-authcrunch/pkg/ids"
 	"github.com/greenpau/go-authcrunch/pkg/requests"
+	"github.com/greenpau/go-authcrunch/pkg/storage"
 	"github.com/greenpau/go-authcrunch/pkg/user"
 )
 
@@ -103,9 +103,9 @@ func (p *Portal) handleAPICapabilities(ctx context.Context, w http.ResponseWrite
 			})
 			if err != nil {
 				switch {
-				case errors.Is(err, sqlitedb.ErrCommitUncertain):
+				case errors.Is(err, storage.ErrCommitUncertain):
 					return writeCapabilityError(w, rr, 503, "commit_uncertain")
-				case errors.Is(err, sqlitedb.ErrUnavailable):
+				case errors.Is(err, storage.ErrUnavailable):
 					return writeCapabilityError(w, rr, 503, "storage_unavailable")
 				case errors.Is(err, identity.ErrRefreshIdentityDenied):
 					return writeCapabilityError(w, rr, 401, "identity_required")

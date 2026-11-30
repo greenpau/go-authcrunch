@@ -30,7 +30,7 @@ import (
 )
 
 func documentsSettings() *authn.DocumentsAPIConfig {
-	return &authn.DocumentsAPIConfig{Enabled: true, Storage: &documents.Config{Database: "/private/documents.db", PublicOrigin: "https://portal.example.test", Realms: []string{"local"}}}
+	return &authn.DocumentsAPIConfig{Enabled: true, Storage: &documents.Config{Store: "vault", PublicOrigin: "https://portal.example.test", Realms: []string{"local"}}}
 }
 
 func TestPortalConfigConfigureDocumentsAPI(t *testing.T) {
@@ -56,9 +56,9 @@ func TestPortalConfigConfigureDocumentsAPI(t *testing.T) {
 		t.Fatal("configuration did not snapshot caller inputs")
 	}
 	settings.Storage.Realms[0] = "changed"
-	settings.Storage.Database = "changed"
+	settings.Storage.Store = "changed"
 	settings.Enabled = false
-	if !portal.API.DocumentsEnabled || portal.Documents.Realms[0] != "local" || portal.Documents.Database == "changed" {
+	if !portal.API.DocumentsEnabled || portal.Documents.Realms[0] != "local" || portal.Documents.Store == "changed" {
 		t.Fatal("caller mutation changed portal")
 	}
 	if err := portal.ConfigureAdminAPI(&authn.AdminAPIConfig{}); err != nil || !portal.API.DocumentsEnabled || !portal.API.ProfileEnabled {
@@ -67,7 +67,7 @@ func TestPortalConfigConfigureDocumentsAPI(t *testing.T) {
 	if err := portal.ConfigureDocumentsAPI(&authn.DocumentsAPIConfig{}); err != nil || portal.API.DocumentsEnabled || portal.Documents != nil || !portal.API.ProfileEnabled {
 		t.Fatal("zero config must disable only Documents")
 	}
-	if err := portal.ConfigureDocumentsAPI(&authn.DocumentsAPIConfig{Storage: &documents.Config{Database: "unavailable"}}); err != nil || portal.API.DocumentsEnabled {
+	if err := portal.ConfigureDocumentsAPI(&authn.DocumentsAPIConfig{Storage: &documents.Config{Store: "unavailable"}}); err != nil || portal.API.DocumentsEnabled {
 		t.Fatal("unused storage must not enable or provision Documents")
 	}
 }

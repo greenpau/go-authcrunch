@@ -72,7 +72,7 @@ that HTTP-200 failure envelope. Do not replace typed context errors with a
 generic domain error in the storage layer to obtain the HTTP classification.
 Declared unsupported operations return 501 before invoking storage. Unknown
 realms return 404. The SQLite record projection and complete-list limits belong
-to the [SQLite store contract](../../sqlite-identity-store/SKILL.md).
+to the [SQLite store contract](https://github.com/greenpau/go-authcrunch-sqlite/tree/main/identitystore).
 
 `TestE2EProfileLegacyStoreDashboard` exercises a real injected store without the
 metadata extension, a credential mutation, and its resulting dashboard count.
@@ -86,19 +86,17 @@ Discovery must agree with the actual Profile API refusal in the latter case.
 `TestE2EProfilePasswordOnlyCapabilities` proves password change and fresh login
 work when information reads are unavailable; aggregate Profile availability must
 not hide that implemented operation.
-`TestE2ESQLiteProfileStorageTimeout` holds a real competing SQLite writer before
-admission and separately before the password transaction; it also exercises an
-admin mutation. Require correct failure codes, unchanged credentials/generation,
-continued use of the same valid proof after releasing the lock, and fresh login.
+`TestAPIMutationBackendErrors` verifies unavailable and uncertain result codes.
+In a storage backend's transaction tests, retain credentials and generations
+when admission fails, then verify the same valid proof after recovery.
 
 Qualify the full advertised admin lifecycle through the public API, including
 login with returned generated passwords and denial of replaced passwords.
 Duplicate creation and wrong-email reset must return a failure without a password
 or account mutation. Add/replace grants, disable/re-enable and reset must invalidate
 old bound Profile/Documents evidence. A no-op additive retry and a successful
-SQLite realm health reload preserve it. Delete/recreate must not transfer a vault
-by username. The SQLite admin lifecycle journey covers these boundaries; Caddy's
-counterpart adds host stop/start persistence.
+realm health reload preserve it. Delete/recreate must not transfer a vault
+by username. Test these lifecycle boundaries in the backend and host adapter.
 
 The separate authored UI must consume capability metadata, safe counts and error
 codes before advertising full parity. Do not hand-edit embedded bundles or
