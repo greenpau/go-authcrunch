@@ -4,18 +4,18 @@ get:
   - Documents
   summary: Discover identity and limits
   description: 'Send no request body. Returns the cryptographic domain `protocol`, persistent `portal_id`,
-    the exact local database `user_id`, plaintext `chunk_size` in bytes, ciphertext byte/file/recipient limits
+    the immutable identity-store `user_id`, plaintext `chunk_size` in bytes, ciphertext byte/file/recipient limits
     and `upload_ttl_seconds`. The example uses default limits; use the returned values. This also reserves
     the immutable identity-source binding, so it can return 507 when identity capacity is exhausted.
 
 
     Disabled by default; requires explicit APIConfig.DocumentsEnabled plus validated storage settings. Admin/Profile
-    flags and storage settings alone do not enable Documents. Require an allowed identity-store realm with transactional verification (local or SQLite),
+    flags and storage settings alone do not enable Documents. Require an allowed identity-store realm with transactional verification,
     portal user/admin role, valid portal access token AND current stored browser login evidence. The token must
     exactly match that stored login at admission and inside the identity transaction; a replaced token returns
     401 even if its JTI still exists. Ordinary access-only JSON login, API-key, LDAP and external OAuth/SAML
     sessions do not establish this authority, including after local identity attachment. Ownership is
-    the exact local database user id. Each operation runs inside transactional current-identity verification;
+    the exact immutable identity-store user ID. Each operation runs inside transactional current-identity verification;
     transformed subject/email never select an owner, and administrators have no access override. Persistent
     source bindings reject UUID collisions across stores and survive reset/restart. MaxKeys bounds both active
     registrations and permanent admitted identity reservations; renaming an authoritative store/realm requires
@@ -35,8 +35,8 @@ get:
 
 
     Every success is a JSON response message with HTTP 200; failures use the generic status/message object.
-    Responses are no-store. Quotas reserve full ciphertext size, not physical disk space. Allocation collects
-    expired unfinished uploads; there is no background janitor.'
+    Responses are no-store. Quotas reserve the full ciphertext size, including unfinished uploads.
+    Allocation releases reservations for expired uploads. Physical ciphertext cleanup can run after access ends.'
   security:
   - PortalBearer: []
   - PortalCookie: []

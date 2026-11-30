@@ -37,6 +37,9 @@ type Store struct {
 // Open binds a database permanently to a portal name, public origin and mount.
 // Reusing it for a different portal fails closed. It never creates directories.
 func Open(ctx context.Context, config Config, portalName string) (*Store, error) {
+	if config.Store != "" {
+		return nil, ErrConfig
+	}
 	if err := config.Validate(); err != nil {
 		return nil, err
 	}
@@ -133,7 +136,7 @@ func keyIn(ctx context.Context, tx *sql.Tx, userID string) (Key, error) {
 		}
 		return result, err
 	}
-	if json.Unmarshal([]byte(data), &result) != nil || result.validate(userID) != nil {
+	if json.Unmarshal([]byte(data), &result) != nil || ValidateKey(userID, result) != nil {
 		return Key{}, sqlitedb.ErrUnavailable
 	}
 	return result, nil
@@ -142,7 +145,7 @@ func keyIn(ctx context.Context, tx *sql.Tx, userID string) (Key, error) {
 // RegisterKey creates the caller's immutable key. An identical retry succeeds;
 // replacement is rejected so old documents and saved fingerprints remain valid.
 func (s *Store) RegisterKey(ctx context.Context, userID string, key Key) error {
-	if err := key.validate(userID); err != nil {
+	if err := ValidateKey(userID, key); err != nil {
 		return err
 	}
 	data, _ := json.Marshal(key)
@@ -300,7 +303,7 @@ func (s *Store) fileIn(ctx context.Context, tx *sql.Tx, userID, id string, owner
 		return File{}, err
 	}
 	var e Envelope
-	if json.Unmarshal([]byte(envelope), &e) != nil || e.validate() != nil {
+	if json.Unmarshal([]byte(envelope), &e) != nil || ValidateEnvelope(e) != nil {
 		return File{}, sqlitedb.ErrUnavailable
 	}
 	f.Envelope = &e

@@ -77,6 +77,10 @@ atomic durability contracts, and engine/root consumer tests. Portal selection
 and pending publication belong to
 [refresh-token-implementation](../refresh-token-implementation/SKILL.md).
 
+Use [authentication-portal-documents](../authentication-portal-documents/SKILL.md)
+to implement the File Vault backend, prepare a named factory, preserve the
+browser authorization and crypto contracts, and test storage lifecycle.
+
 Read the [development blueprint](references/development-blueprint.md) when
 starting a plugin, introducing a category, or reviewing whether an extension
 has a complete consumer integration and validation plan.

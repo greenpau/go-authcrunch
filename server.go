@@ -23,6 +23,7 @@ import (
 	"sync/atomic"
 
 	"github.com/greenpau/go-authcrunch/pkg/authn"
+	"github.com/greenpau/go-authcrunch/pkg/authn/documents"
 	tokenrefresh "github.com/greenpau/go-authcrunch/pkg/authn/token_refresh"
 	"github.com/greenpau/go-authcrunch/pkg/authproxy"
 	"github.com/greenpau/go-authcrunch/pkg/authz"
@@ -81,6 +82,9 @@ func newRefMap() refMap {
 // Supply fresh bindings after decoding configuration; NewServer never falls
 // back to memory for a configured but missing OAuth store.
 type ServerOptions struct {
+	// DocumentsFactories open fresh, portal-owned backends for named Documents
+	// stores. A configured external store never falls back to SQLite.
+	DocumentsFactories map[string]documents.Factory `json:"-" xml:"-" yaml:"-"`
 	// RefreshStores are borrowed managed handles for exactly the declared stores.
 	// Their activated views remain borrowed and are never closed by the root.
 	RefreshStores map[string]tokenrefresh.ManagedStore `json:"-" xml:"-" yaml:"-"`
@@ -126,6 +130,10 @@ func NewServerWithOptions(config *Config, logger *zap.Logger, options ServerOpti
 	}
 	var authenticators []authproxy.Authenticator
 	if err := config.Validate(); err != nil {
+		return nil, err
+	}
+	selectedDocuments, err := prepareDocumentsFactories(config, options.DocumentsFactories)
+	if err != nil {
 		return nil, err
 	}
 	refreshStores, err := prepareExternalRefreshStores(config, options.RefreshStores)
@@ -304,6 +312,9 @@ func NewServerWithOptions(config *Config, logger *zap.Logger, options ServerOpti
 			IdentityProviders:        srv.identityProviders,
 			SingleSignOnProviders:    srv.ssoProviders,
 		}
+		if cfg.API != nil && cfg.API.DocumentsEnabled && cfg.Documents != nil {
+			params.DocumentsFactory = selectedDocuments[cfg.Documents.Store]
+		}
 
 		if cfg.RefreshTokens != nil {
 			params.RefreshStore = refreshStores[cfg.RefreshTokens.Store]
@@ -386,6 +397,24 @@ func NewServerWithOptions(config *Config, logger *zap.Logger, options ServerOpti
 		}
 	}
 	return srv, nil
+}
+
+func prepareDocumentsFactories(config *Config, factories map[string]documents.Factory) (map[string]documents.Factory, error) {
+	selected := make(map[string]documents.Factory)
+	for _, portal := range config.AuthenticationPortals {
+		if portal.API == nil || !portal.API.DocumentsEnabled || portal.Documents == nil || portal.Documents.Store == "" {
+			continue
+		}
+		name := portal.Documents.Store
+		if factories[name] == nil {
+			return nil, fmt.Errorf("portal %q requires its selected documents store", portal.Name)
+		}
+		if selected[name] != nil {
+			return nil, fmt.Errorf("documents store is selected by more than one portal")
+		}
+		selected[name] = factories[name]
+	}
+	return selected, nil
 }
 
 // GetConfig returns Server configuration.

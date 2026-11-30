@@ -33,11 +33,13 @@ import (
 // document has one chunk containing a 16-byte AES-GCM authentication tag.
 const ChunkSize = 1 << 20
 
-// Config configures a durable, portal-bound encrypted document store. Portal
-// API enablement is separate from these storage settings. The parent directory
-// of Database must already exist with owner-only permissions; the file is 0600.
+// Config selects a durable, portal-bound encrypted document store. Portal API
+// enablement is separate. Database selects SQLite and requires an owner-only
+// parent directory and mode 0600 for an existing file. Store selects a named
+// external factory.
 type Config struct {
 	Database         string   `json:"database,omitempty" xml:"database,omitempty" yaml:"database,omitempty"`
+	Store            string   `json:"store,omitempty" xml:"store,omitempty" yaml:"store,omitempty"`
 	PublicOrigin     string   `json:"public_origin,omitempty" xml:"public_origin,omitempty" yaml:"public_origin,omitempty"`
 	BasePath         string   `json:"base_path,omitempty" xml:"base_path,omitempty" yaml:"base_path,omitempty"`
 	Realms           []string `json:"realms,omitempty" xml:"realms,omitempty" yaml:"realms,omitempty"`
@@ -60,8 +62,12 @@ func (c *Config) Validate() error {
 	if c == nil {
 		return ErrConfig
 	}
-	timeout := "5s"
-	if sqlitedb.Normalize(&c.Database, &timeout) != nil {
+	if c.Store == "" {
+		timeout := "5s"
+		if sqlitedb.Normalize(&c.Database, &timeout) != nil {
+			return ErrConfig
+		}
+	} else if c.Database != "" || !sqlitedb.ValidText(c.Store, 128) {
 		return ErrConfig
 	}
 	if !validPublicOrigin(c.PublicOrigin) {

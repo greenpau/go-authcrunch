@@ -16,10 +16,37 @@ package documents_test
 
 import (
 	"errors"
+	"strings"
 	"testing"
 
 	"github.com/greenpau/go-authcrunch/pkg/authn/documents"
 )
+
+func TestDocumentsNamedStoreConfiguration(t *testing.T) {
+	config := documents.Config{Store: "vault", PublicOrigin: "https://portal.example.test", Realms: []string{"local"}}
+	if err := config.Validate(); err != nil || config.BasePath != "/" || config.MaxFileBytes != 256<<20 || config.Database != "" {
+		t.Fatal("named storage did not retain the portal defaults", err)
+	}
+	if store, err := documents.Open(t.Context(), config, "portal"); store != nil || !errors.Is(err, documents.ErrConfig) {
+		t.Fatal("SQLite accepted a named external backend", err)
+	}
+	for _, invalid := range []func(*documents.Config){
+		func(c *documents.Config) { c.Database = "/private/documents.db" },
+		func(c *documents.Config) { c.Store = "" },
+		func(c *documents.Config) { c.Store = " vault" },
+		func(c *documents.Config) { c.Store = strings.Repeat("a", 129) },
+		func(c *documents.Config) { c.PublicOrigin = "http://portal.example.test" },
+		func(c *documents.Config) { c.BasePath = "/auth//" },
+		func(c *documents.Config) { c.Realms = []string{"local", "local"} },
+		func(c *documents.Config) { c.MaxFileBytes = 1 },
+	} {
+		bad := config
+		invalid(&bad)
+		if err := bad.Validate(); !errors.Is(err, documents.ErrConfig) {
+			t.Fatal("invalid external storage declaration accepted", err)
+		}
+	}
+}
 
 func TestDocumentsCanonicalPublicOrigin(t *testing.T) {
 	for _, tc := range []struct {

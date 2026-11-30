@@ -30,7 +30,7 @@ import (
 // with cfgutil.EncodeArgs. The API is disabled by default, including an empty
 // list or storage-only settings. Explicitly use "enable documents api" or
 // "disable documents api". Storage directives start with "documents api":
-// database PATH, public origin URL, base path PATH, realms REALM...,
+// database PATH or store NAME, public origin URL, base path PATH, realms REALM...,
 // max file bytes N, max user bytes N, max total bytes N, max user files N,
 // max total files N, max keys N, max recipients N, upload ttl seconds N.
 // Collect all statements before parsing; settings, including opposing enable
@@ -40,7 +40,7 @@ import (
 func NewDocumentsAPIConfigFromDirectives(statements []string) (*authn.DocumentsAPIConfig, error) {
 	settings := &authn.DocumentsAPIConfig{Storage: &documents.Config{}}
 	c := settings.Storage
-	text := map[string]*string{"database": &c.Database, "public origin": &c.PublicOrigin, "base path": &c.BasePath}
+	text := map[string]*string{"database": &c.Database, "store": &c.Store, "public origin": &c.PublicOrigin, "base path": &c.BasePath}
 	ints := map[string]*int64{"max file bytes": &c.MaxFileBytes, "max user bytes": &c.MaxUserBytes, "max total bytes": &c.MaxTotalBytes, "upload ttl seconds": &c.UploadTTLSeconds}
 	seen := make(map[string]bool)
 	for i, statement := range statements {

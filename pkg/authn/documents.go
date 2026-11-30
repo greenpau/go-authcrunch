@@ -16,13 +16,19 @@ package authn
 
 import (
 	"context"
+	"errors"
 	"fmt"
+	"reflect"
 	"slices"
 
 	"github.com/greenpau/go-authcrunch/pkg/authn/documents"
 )
 
-func (p *Portal) configureDocuments() error {
+func selectedDocumentsStore(config *PortalConfig) bool {
+	return config.API != nil && config.API.DocumentsEnabled && config.Documents != nil && config.Documents.Store != ""
+}
+
+func (p *Portal) configureDocuments(factory documents.Factory) error {
 	if p.config.API == nil || !p.config.API.DocumentsEnabled {
 		return nil
 	}
@@ -54,10 +60,41 @@ func (p *Portal) configureDocuments() error {
 			return fmt.Errorf("documents realm must identify exactly one supported identity store")
 		}
 	}
-	store, err := documents.Open(context.Background(), c, p.config.Name)
+	store, err := openDocuments(factory, c, p.config.Name)
 	if err != nil {
 		return fmt.Errorf("configure documents: %w", err)
 	}
 	p.documents, p.documentsConfig = store, &c
 	return nil
+}
+
+func openDocuments(factory documents.Factory, config documents.Config, portal string) (documents.Backend, error) {
+	if factory == nil {
+		return documents.Open(context.Background(), config, portal)
+	}
+	config.Realms = slices.Clone(config.Realms)
+	store, err := factory(context.Background(), config, portal)
+	if store == nil || nilDocumentsStore(store) {
+		if err == nil {
+			err = documents.ErrConfig
+		}
+		return nil, err
+	}
+	if err == nil && !documents.ValidID(store.PortalID()) {
+		err = documents.ErrConfig
+	}
+	if err != nil {
+		return nil, errors.Join(err, store.Close())
+	}
+	return store, nil
+}
+
+func nilDocumentsStore(store documents.Backend) bool {
+	value := reflect.ValueOf(store)
+	switch value.Kind() {
+	case reflect.Pointer, reflect.Map, reflect.Slice, reflect.Func, reflect.Chan:
+		return value.IsNil()
+	default:
+		return false
+	}
 }

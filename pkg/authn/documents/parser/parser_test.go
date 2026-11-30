@@ -99,6 +99,27 @@ func ExampleNewDocumentsAPIConfigFromDirectives() {
 	// Output: true true false 268435456
 }
 
+func TestDocumentsNamedStoreDirectives(t *testing.T) {
+	storage := storageDirectives(
+		[]string{"store", "vault"}, []string{"public", "origin", "https://portal.example.test"},
+		[]string{"base", "path", "/auth"}, []string{"realms", "local"},
+	)
+	settings, err := parser.NewDocumentsAPIConfigFromDirectives(storage)
+	if err != nil || settings.Enabled || settings.Storage.Store != "vault" {
+		t.Fatal("storage selection affected opt-in", err)
+	}
+	base := append(directives([]string{"enable", "documents", "api"}), storage...)
+	settings, err = parser.NewDocumentsAPIConfigFromDirectives(base)
+	if err != nil || !settings.Enabled || settings.Storage.Store != "vault" || settings.Storage.Database != "" || settings.Storage.BasePath != "/auth" {
+		t.Fatal("the named backend did not inherit portal validation", err)
+	}
+	for _, other := range [][]string{{"store", "other"}, {"database", "/private/documents.db"}} {
+		if settings, err := parser.NewDocumentsAPIConfigFromDirectives(append(base, storageDirectives(other)...)); settings != nil || err == nil {
+			t.Fatal("conflicting storage selection was accepted", err)
+		}
+	}
+}
+
 func TestDocumentsDirectiveKeywordTokens(t *testing.T) {
 	for _, args := range [][]string{
 		{"public origin", "https://portal.example.test"},

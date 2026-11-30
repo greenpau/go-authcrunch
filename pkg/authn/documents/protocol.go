@@ -137,7 +137,9 @@ func publicKey(value string) ([]byte, error) {
 	return b, nil
 }
 
-func (k Key) validate(userID string) error {
+// ValidateKey checks that the registration belongs to userID and contains
+// a canonical P-256 key, matching fingerprint, and encrypted vault fields.
+func ValidateKey(userID string, k Key) error {
 	if !ValidUserID(userID) || k.UserID != userID || k.Vault == nil {
 		return ErrInvalid
 	}
@@ -160,7 +162,8 @@ func (k Key) validate(userID string) error {
 	return nil
 }
 
-func (e Envelope) validate() error {
+// ValidateEnvelope checks canonical recipient-key and ciphertext fields.
+func ValidateEnvelope(e Envelope) error {
 	if !ValidID(e.KeyID) {
 		return ErrInvalid
 	}
@@ -169,4 +172,12 @@ func (e Envelope) validate() error {
 	}
 	_, err := decode(e.Ciphertext, 48, 48)
 	return err
+}
+
+// ValidateManifest checks the encrypted metadata and owner envelope.
+func ValidateManifest(manifest Manifest) error {
+	if _, err := decode(manifest.Metadata, 16, 32768); err != nil {
+		return err
+	}
+	return ValidateEnvelope(manifest.Envelope)
 }

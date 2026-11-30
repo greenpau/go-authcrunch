@@ -10,10 +10,10 @@ get:
 
 
     Disabled by default; requires explicit APIConfig.DocumentsEnabled plus validated storage settings. Admin/Profile
-    flags and storage settings alone do not enable Documents. Require an allowed identity-store realm with transactional verification (local or SQLite),
+    flags and storage settings alone do not enable Documents. Require an allowed identity-store realm with transactional verification,
     portal user/admin role, valid portal access token AND current stored browser login evidence. Ordinary access-only
     JSON login, API-key, LDAP and unmapped OAuth/SAML sessions do not establish this authority. Ownership is
-    the exact local database user id. Each operation runs inside transactional current-identity verification;
+    the exact immutable identity-store user ID. Each operation runs inside transactional current-identity verification;
     transformed subject/email never select an owner, and administrators have no access override. Persistent
     source bindings reject UUID collisions across stores and survive reset/restart. MaxKeys bounds both active
     registrations and permanent admitted identity reservations; renaming an authoritative store/realm requires
@@ -33,8 +33,8 @@ get:
 
 
     Every success is a JSON response message with HTTP 200; failures use the generic status/message object.
-    Responses are no-store. Quotas reserve full ciphertext size, not physical disk space. Allocation collects
-    expired unfinished uploads; there is no background janitor.'
+    Responses are no-store. Quotas reserve the full ciphertext size, including unfinished uploads.
+    Allocation releases reservations for expired uploads. Physical ciphertext cleanup can run after access ends.'
   security:
   - PortalBearer: []
   - PortalCookie: []
@@ -90,7 +90,7 @@ get:
   - name: user_id
     in: path
     required: true
-    description: Recipient’s exact local database user UUID. Resolve it from their portal share code; usernames,
+    description: Recipient’s exact immutable identity-store user UUID. Resolve it from their portal share code; usernames,
       email addresses and external provider subjects are not accepted.
     schema:
       $ref: ../components/schemas/DocumentsUserID.yaml

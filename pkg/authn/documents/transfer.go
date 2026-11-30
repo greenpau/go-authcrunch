@@ -24,10 +24,7 @@ import (
 
 // PutManifest installs encrypted metadata and the owner's wrapped key once.
 func (s *Store) PutManifest(ctx context.Context, userID, id string, manifest Manifest) error {
-	if _, err := decode(manifest.Metadata, 16, 32768); err != nil {
-		return err
-	}
-	if err := manifest.Envelope.validate(); err != nil {
+	if err := ValidateManifest(manifest); err != nil {
 		return err
 	}
 	return s.db.Write(ctx, func(ctx context.Context, tx *sql.Tx) error {
@@ -156,7 +153,7 @@ func (s *Store) GetChunk(ctx context.Context, userID, id string, number int) ([]
 // Share adds a read-only recipient to a committed document. Only the owner can
 // share. Envelopes are immutable while a grant exists; revoke it before regrant.
 func (s *Store) Share(ctx context.Context, userID, id, recipient string, envelope Envelope) error {
-	if !ValidUserID(recipient) || recipient == userID || envelope.validate() != nil {
+	if !ValidUserID(recipient) || recipient == userID || ValidateEnvelope(envelope) != nil {
 		return ErrInvalid
 	}
 	return s.db.Write(ctx, func(ctx context.Context, tx *sql.Tx) error {

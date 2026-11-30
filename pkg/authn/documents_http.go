@@ -115,9 +115,13 @@ func parseDocumentsPayload(command documentsCommand, body []byte) (documentsComm
 	return command, 200
 }
 
+func documentsCommitUncertain(err error) bool {
+	return errors.Is(err, documents.ErrCommitUncertain) || errors.Is(err, sqlitedb.ErrCommitUncertain)
+}
+
 func documentsStatus(err error) int {
 	switch {
-	case errors.Is(err, sqlitedb.ErrCommitUncertain), errors.Is(err, sqlitedb.ErrUnavailable):
+	case documentsCommitUncertain(err), errors.Is(err, documents.ErrUnavailable), errors.Is(err, sqlitedb.ErrUnavailable):
 		// A joined authorization error must not hide a potentially committed write.
 		return http.StatusServiceUnavailable
 	case errors.Is(err, documents.ErrInvalid):
@@ -327,12 +331,12 @@ func (p *Portal) handleAPIDocuments(ctx context.Context, w http.ResponseWriter, 
 		if completedMutation {
 			// The Documents transaction committed independently. An outer
 			// identity timeout/rollback cannot undo it or make replay safe.
-			err = errors.Join(sqlitedb.ErrCommitUncertain, err)
+			err = errors.Join(documents.ErrCommitUncertain, err)
 		}
 		status := documentsStatus(err)
 		if status == http.StatusServiceUnavailable {
 			code := "storage_unavailable"
-			if errors.Is(err, sqlitedb.ErrCommitUncertain) {
+			if documentsCommitUncertain(err) {
 				code = "commit_uncertain"
 			}
 			return writeDocumentsJSON(w, rr, status, map[string]any{"status": status, "message": http.StatusText(status), "code": code})

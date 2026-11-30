@@ -1,6 +1,6 @@
 ---
 name: authentication-portal-documents
-description: Maintain the opt-in encrypted Documents API, immutable account ownership, SQLite ciphertext storage, chunk transactions, recipient key envelopes, configuration parser, and TLS/browser cryptographic tests. The separately maintained React application has its own integration skill.
+description: Maintain the opt-in encrypted Documents API, immutable account ownership, SQLite and pluggable ciphertext storage, chunk transactions, recipient key envelopes, configuration parser, and TLS/browser cryptographic tests. The separately maintained React application has its own integration skill.
 ---
 
 # Portal Documents
@@ -74,8 +74,8 @@ account COMMIT failure, and verifies the queued DELETE is denied without enterin
 its callback. After draining and reopening, the old session is rejected, a fresh
 login still fetches the file, and an authorized deletion succeeds.
 
-Current support includes local JSON and SQLite account stores with transactional
-verification, both exercised through real TLS and browser crypto. The login
+Local JSON, SQLite, and compatible injected identity stores supply transactional
+verification. The login
 method must equal the selected store’s actual kind; a realm named `local` must
 not cause a SQLite store to impersonate a local JSON store. LDAP and upstream
 OAuth/SAML are not silently mapped from display claims. Ordinary access-only JSON,
@@ -152,7 +152,8 @@ documents api realms local
 | Complete directive | Default and meaning |
 | --- | --- |
 | `enable documents api` / `disable documents api` | Disabled; mutually exclusive, never implicit |
-| `documents api database PATH` | Required when enabled; absolute path, one dedicated database per portal |
+| `documents api database PATH` | SQLite store at an absolute path, one dedicated database per portal |
+| `documents api store NAME` | Named external backend factory, selected instead of `database` |
 | `documents api public origin URL` | Required when enabled; canonical HTTPS origin, no path/trailing slash |
 | `documents api base path PATH` | `/`; canonical absolute portal mount accepted by `portalpath.Validate`, no trailing slash except root |
 | `documents api realms NAME...` | Required when enabled; distinct allowed identity-store realms |
@@ -212,6 +213,16 @@ SQLite free pages require additional disk capacity. No background janitor runs:
 allocation collects expired unfinished uploads. Operators should account for
 inactive users, orphaned deleted-account data and idle expired uploads in retention
 procedures; no management deletion/retention API is implemented.
+
+For a named store, implement `documents.Backend` and pass a `documents.Factory`
+through `ServerOptions.DocumentsFactories` or `PortalParameters.DocumentsFactory`.
+Require exactly one of `Database` and `Store` when enabled. Select each named
+factory once per server. The portal validates realm authority before calling
+the factory, verifies the persistent portal ID, and owns the returned handle.
+Feed context and normalized config to the constructor and close partial handles
+on errors. Backends map uncertainty to `documents.ErrCommitUncertain` and failed
+storage reads to `documents.ErrUnavailable`. Keep platform restrictions and
+physical cleanup details in the owning backend's operator guidance.
 
 ## State and failure contracts
 

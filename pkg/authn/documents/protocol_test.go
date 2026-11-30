@@ -20,9 +20,11 @@ import (
 	"crypto/cipher"
 	"crypto/ecdh"
 	"crypto/hkdf"
+	"crypto/rand"
 	"crypto/sha256"
 	"encoding/base64"
 	"encoding/json"
+	"errors"
 	"os"
 	"strconv"
 	"testing"
@@ -49,6 +51,13 @@ func TestProtocolWebCryptoInteroperability(t *testing.T) {
 	}
 	if err := json.Unmarshal(raw, &v); err != nil {
 		t.Fatal(err)
+	}
+	if err := documents.ValidateKey(v.Bootstrap.UserID, v.Registration); err != nil {
+		t.Fatal("wire registration did not pass shared validation", err)
+	}
+	manifest := documents.Manifest{Metadata: v.File.Metadata, Envelope: *v.File.Envelope}
+	if err := documents.ValidateManifest(manifest); err != nil {
+		t.Fatal("wire manifest did not pass shared validation", err)
 	}
 	decode := func(s string) []byte {
 		b, err := base64.RawURLEncoding.Strict().DecodeString(s)
@@ -111,5 +120,65 @@ func TestProtocolWebCryptoInteroperability(t *testing.T) {
 	var name struct{ Name string }
 	if json.Unmarshal(metadata, &name) != nil || name.Name != "private-report.txt" {
 		t.Fatal("metadata interoperability failed")
+	}
+}
+
+func TestDocumentsCanonicalProtocolValidation(t *testing.T) {
+	const owner = "00000000-0000-0000-0000-000000000001"
+	const other = "00000000-0000-0000-0000-000000000002"
+	encoded := func(size int) string { return base64.RawURLEncoding.EncodeToString(make([]byte, size)) }
+	private, err := ecdh.P256().GenerateKey(rand.Reader)
+	if err != nil {
+		t.Fatal(err)
+	}
+	public := private.PublicKey().Bytes()
+	fingerprint := sha256.Sum256(public)
+	key := documents.Key{
+		UserID: owner, KeyID: base64.RawURLEncoding.EncodeToString(fingerprint[:]), PublicKey: base64.RawURLEncoding.EncodeToString(public),
+		Vault: &documents.Vault{Salt: encoded(32), Nonce: encoded(12), Ciphertext: encoded(48)},
+	}
+	require := func(t *testing.T, got, want error) {
+		t.Helper()
+		if !errors.Is(got, want) {
+			t.Fatalf("error %v, want %v", got, want)
+		}
+	}
+	envelope := documents.Envelope{KeyID: key.KeyID, EphemeralKey: key.PublicKey, Ciphertext: encoded(48)}
+	require(t, documents.ValidateKey(owner, key), nil)
+	require(t, documents.ValidateEnvelope(envelope), nil)
+	for name, update := range map[string]func(*documents.Key){
+		"identity":    func(key *documents.Key) { key.UserID = other },
+		"vault":       func(key *documents.Key) { key.Vault = nil },
+		"fingerprint": func(key *documents.Key) { key.KeyID = encoded(32) },
+		"point shape": func(key *documents.Key) { key.PublicKey = encoded(64) },
+		"point curve": func(key *documents.Key) { key.PublicKey = encoded(65) },
+		"salt":        func(key *documents.Key) { key.Vault.Salt = encoded(31) },
+		"nonce":       func(key *documents.Key) { key.Vault.Nonce = "invalid+base64" },
+		"ciphertext":  func(key *documents.Key) { key.Vault.Ciphertext += "=" },
+	} {
+		t.Run(name, func(t *testing.T) {
+			invalid := key
+			vault := *key.Vault
+			invalid.Vault = &vault
+			update(&invalid)
+			require(t, documents.ValidateKey(owner, invalid), documents.ErrInvalid)
+		})
+	}
+	for _, invalid := range []documents.Envelope{
+		{KeyID: "bad", EphemeralKey: envelope.EphemeralKey, Ciphertext: envelope.Ciphertext},
+		{KeyID: envelope.KeyID, EphemeralKey: encoded(65), Ciphertext: envelope.Ciphertext},
+		{KeyID: envelope.KeyID, EphemeralKey: envelope.EphemeralKey, Ciphertext: encoded(47)},
+	} {
+		require(t, documents.ValidateEnvelope(invalid), documents.ErrInvalid)
+	}
+	for _, size := range []int{16, 32768} {
+		require(t, documents.ValidateManifest(documents.Manifest{Metadata: encoded(size), Envelope: envelope}), nil)
+	}
+	for _, invalid := range []documents.Manifest{
+		{Metadata: encoded(15), Envelope: envelope},
+		{Metadata: encoded(32769), Envelope: envelope},
+		{Metadata: encoded(16), Envelope: documents.Envelope{}},
+	} {
+		require(t, documents.ValidateManifest(invalid), documents.ErrInvalid)
 	}
 }

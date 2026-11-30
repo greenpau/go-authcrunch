@@ -66,7 +66,8 @@ tags:
     only file listing accepts an optional `after` query cursor. `/api/documents` itself is not an endpoint.
 
     Documents is **disabled by default**. Enable it explicitly with `enable documents api`
-    and valid storage/origin/realm settings. Configure the exact serialized HTTPS origin:
+    and valid storage/origin/realm settings. Use a SQLite database or a named File Vault
+    store supplied by the host. Configure the exact serialized HTTPS origin:
     lowercase ASCII/punycode host or canonical IP, no path/query/fragment, no default
     `:443`, and no empty or zero-padded port. Invalid enabled settings fail before
     creating storage. The configured base path defaults to `/` and uses the shared
@@ -75,7 +76,7 @@ tags:
     to the opened Documents store; disagreement returns uncached HTTP 500 without
     cookies before any endpoint dispatch. Requests need a valid portal access token
     and current stored browser login evidence for an allowed local user. Ownership
-    and grants use the exact local database user `id`; administrators have no override.
+    and grants use the exact immutable identity-store user `id`; administrators have no override.
 
     ## Message format
 

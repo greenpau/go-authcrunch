@@ -1,6 +1,6 @@
 # AuthCrunch Plugin Categories
 
-This catalog adds nine extension categories alongside the existing
+This catalog describes extension categories alongside the existing
 [secrets plugins](../../secrets-plugins/SKILL.md). It describes current integration
 points and the contracts needed to develop a backend. Example services and
 proposed interfaces are design options, not declarations of published support.
@@ -17,6 +17,7 @@ Select a category:
 [credential authenticators](#credential-authenticators), [messaging](#messaging),
 [registration workflows](#registration-workflows),
 [session and refresh storage](#session-and-refresh-storage),
+[File Vault storage](#file-vault-storage),
 [cryptographic signing](#cryptographic-signing),
 [external authorization](#external-authorization), or
 [claims enrichment](#claims-enrichment).
@@ -365,6 +366,28 @@ requires a real storage failure; synthetic joined errors test classification onl
 [identity owner](../../refresh-token-identity/SKILL.md) define issuance/identity
 ordering; [capacity tests](../../../../pkg/authn/token_refresh/capacity_test.go)
 illustrate the required atomic replacement behavior.
+
+## File Vault storage
+
+**Current APIs:** implement `documents.Backend` and return it from a
+`documents.Factory`. An embedding server supplies named factories in
+`ServerOptions.DocumentsFactories`. A direct portal supplies its selected
+`PortalParameters.DocumentsFactory`. The portal config uses `Documents.Store`
+with `API.DocumentsEnabled`. SQLite uses a dedicated `Documents.Database`.
+The portal owns the opened handle and validates identity realms before setup.
+
+**Backend contract:** preserve the stable portal ID, immutable account UUID
+and source, owner-only writes, recipient-specific envelopes, ciphertext
+quotas, expiry, and atomic publication and revocation. The portal owns HTTP
+admission and identity verification. Use the shared protocol validators and
+availability/uncertainty errors. Keep storage IO out of directive parsing
+and give requests a bounded context.
+
+**Acceptance:** run a real TLS browser-session journey through the embedded
+portal or host, including encrypted upload and read, sharing, revocation and
+restart. Verify retries and concurrent mutations at storage boundaries. Use
+the [File Vault skill](../../authentication-portal-documents/SKILL.md) for the
+protocol and API rules.
 
 ## Cryptographic signing
 

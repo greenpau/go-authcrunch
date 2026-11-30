@@ -14,7 +14,7 @@ properties:
       path id and in the encryption context.
   owner:
     $ref: ./DocumentsUserID.yaml
-    description: Exact immutable local database user ID of the document owner. Receiving a share never
+    description: Exact immutable identity-store user ID of the document owner. Receiving a share never
       changes ownership.
   size:
     type: integer
@@ -53,5 +53,5 @@ properties:
       when installed, omitted from list and allocation responses; never use another user’s envelope.
 description: An unfinished file is visible only to its owner. A detail response includes encrypted metadata
   and the requesting recipient's envelope once installed. Lists omit metadata/envelope. Received shares
-  never grant ownership. Owner is the immutable id from the local identity database, stored without hashing
+  never grant ownership. Owner is the immutable id from the identity store, stored without hashing
   or claim transformation.

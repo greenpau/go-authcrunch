@@ -57,7 +57,7 @@ const (
 // Portal is an authentication portal.
 type Portal struct {
 	accountConnections  accountConnectionStore
-	documents           *documents.Store
+	documents           documents.Backend
 	documentsConfig     *documents.Config
 	state               *state.Store
 	closeOnce           sync.Once
@@ -96,6 +96,9 @@ type Portal struct {
 
 // PortalParameters are input parameters for NewPortal.
 type PortalParameters struct {
+	// DocumentsFactory opens a fresh, portal-owned backend for the selected
+	// named Documents store. SQLite configurations leave it nil.
+	DocumentsFactory documents.Factory `json:"-" xml:"-" yaml:"-"`
 	// RefreshStore is borrowed. Selected portals remain pending until successful
 	// ConfigurePersistentState before publication; no memory fallback is created.
 	RefreshStore *tokenrefresh.ExternalStoreBinding `json:"-" xml:"-" yaml:"-"`
@@ -123,6 +126,9 @@ func NewPortal(params PortalParameters) (*Portal, error) {
 
 	if err := params.Config.Validate(); err != nil {
 		return nil, errors.ErrNewPortal.WithArgs(err)
+	}
+	if selectedDocumentsStore(params.Config) != (params.DocumentsFactory != nil) {
+		return nil, fmt.Errorf("selected documents store requires its runtime factory")
 	}
 	var accessSigner *kms.AccessSignerBinding
 	if (params.Config.AccessSigner != "") != (params.AccessSigner != nil) {
@@ -243,7 +249,7 @@ func NewPortal(params PortalParameters) (*Portal, error) {
 		}
 	}
 
-	if err := p.configure(); err != nil {
+	if err := p.configure(params.DocumentsFactory); err != nil {
 		p.Close()
 		return nil, err
 	}
@@ -298,7 +304,7 @@ func (p *Portal) GetName() string {
 	return p.config.Name
 }
 
-func (p *Portal) configure() error {
+func (p *Portal) configure(documentsFactory documents.Factory) error {
 	if err := p.configureEssentials(); err != nil {
 		return err
 	}
@@ -323,7 +329,7 @@ func (p *Portal) configure() error {
 	if err := p.configureOIDC(); err != nil {
 		return err
 	}
-	if err := p.configureDocuments(); err != nil {
+	if err := p.configureDocuments(documentsFactory); err != nil {
 		return err
 	}
 
