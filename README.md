@@ -145,15 +145,6 @@ The [category contracts](.codex/skills/plugin-development/references/plugin-cate
 describe current APIs, implementation gaps, lifecycle requirements, and acceptance
 scenarios for each category. Backend examples do not imply published support.
 
-### Other plugin projects
-
-The project below contains scaffolding at the linked revision. Check its
-implementation and consumer compatibility when evaluating a newer revision.
-
-| Category | Project | Inspected status |
-| --- | --- | --- |
-| Credentials | [`go-authcrunch-creds-aws-ssm-parameter-store`](https://github.com/greenpau/go-authcrunch-creds-aws-ssm-parameter-store) — AWS SSM Parameter Store | [Scaffold](https://github.com/greenpau/go-authcrunch-creds-aws-ssm-parameter-store/tree/5e6d455275419921c2fe9695bae4ff9110de7d8f) |
-
 The HTTP API reference is maintained as YAML under `assets/openapi/content/`.
 Run `make openapi` to generate its ignored JSON bundle, or `make serve-openapi`
 to browse it at `http://127.0.0.1:8080`. Its version follows `VERSION`.
