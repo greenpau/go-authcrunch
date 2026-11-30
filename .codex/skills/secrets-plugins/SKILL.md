@@ -15,6 +15,10 @@ the password, API key, or signing material contained in the retrieved record.
 Read [SQLite bound secrets](https://github.com/greenpau/go-authcrunch-sqlite/tree/main/secrets) to maintain the pure-Go local
 plugin, its public parser, provisioning API, and gatekeeper consumer tests.
 
+Read [Consul bound secrets](https://github.com/greenpau/go-authcrunch-consul/blob/main/USER_GUIDE.md#secrets)
+for encrypted shared records, the trusted Go provisioning API, and Caddy's
+explicit consumer adoption.
+
 The external reference modules are:
 
 - [Static Secrets Manager](https://github.com/greenpau/go-authcrunch-secrets-static-secrets-manager),

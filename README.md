@@ -102,11 +102,17 @@ SQLite storage backends are maintained in
 [caddy-security-sqlite](https://github.com/greenpau/caddy-security-sqlite) to
 register them in Caddy, including the named File Vault store.
 
+Consul KV backends are maintained in
+[go-authcrunch-consul](https://github.com/greenpau/go-authcrunch-consul).
+Use [caddy-security-consul](https://github.com/greenpau/caddy-security-consul)
+to register them in Caddy.
+
 ### Secrets
 
 | Plugin | Backend |
 | --- | --- |
 | [SQLite](https://github.com/greenpau/go-authcrunch-sqlite/tree/main/secrets) | Private local JSON records with explicit consumer adoption, pure Go |
+| [Consul KV](https://github.com/greenpau/go-authcrunch-consul/tree/main/secrets) | Encrypted shared records with explicit consumer adoption |
 | [`go-authcrunch-secrets-static-secrets-manager`](https://github.com/greenpau/go-authcrunch-secrets-static-secrets-manager) | Statically configured secret maps |
 | [`go-authcrunch-secrets-aws-secrets-manager`](https://github.com/greenpau/go-authcrunch-secrets-aws-secrets-manager) | JSON secrets retrieved from AWS Secrets Manager |
 
@@ -141,15 +147,11 @@ scenarios for each category. Backend examples do not imply published support.
 
 ### Other plugin projects
 
-At the inspected revisions linked below, these repositories contain project
-scaffolding only, with no Go backend implementation or module manifest. They are
-project references, not usable plugins. Check implementation and consumer
-compatibility when revisiting a newer revision.
+The project below contains scaffolding at the linked revision. Check its
+implementation and consumer compatibility when evaluating a newer revision.
 
 | Category | Project | Inspected status |
 | --- | --- | --- |
-| Identity stores | [`go-authcrunch-ids-consul`](https://github.com/greenpau/go-authcrunch-ids-consul) — Consul KV | [Scaffold](https://github.com/greenpau/go-authcrunch-ids-consul/tree/0e5fc8d9669559ef0770280491c042dffde02908) |
-| Identity stores | [`go-authcrunch-ids-dynamodb`](https://github.com/greenpau/go-authcrunch-ids-dynamodb) — Amazon DynamoDB | [Scaffold](https://github.com/greenpau/go-authcrunch-ids-dynamodb/tree/c274052b44f9588df267670333876843520b28df) |
 | Credentials | [`go-authcrunch-creds-aws-ssm-parameter-store`](https://github.com/greenpau/go-authcrunch-creds-aws-ssm-parameter-store) — AWS SSM Parameter Store | [Scaffold](https://github.com/greenpau/go-authcrunch-creds-aws-ssm-parameter-store/tree/5e6d455275419921c2fe9695bae4ff9110de7d8f) |
 
 The HTTP API reference is maintained as YAML under `assets/openapi/content/`.

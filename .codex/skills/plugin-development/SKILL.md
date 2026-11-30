@@ -38,6 +38,11 @@ are host-framework behavior, not capabilities exported by the backend modules.
 Use the [SQLite plugin guide](https://github.com/greenpau/go-authcrunch-sqlite/blob/main/USER_GUIDE.md) for ticket providers,
 registration, outbox delivery, and password account data.
 
+Use the [Consul plugin guide](https://github.com/greenpau/go-authcrunch-consul/blob/main/USER_GUIDE.md)
+for shared password accounts, API keys, tickets, refresh families, upstream
+OAuth transactions, and encrypted secret records. The Consul driver and
+backend behavior belong to that module.
+
 Use [credential-authenticators](../credential-authenticators/SKILL.md) to maintain
 API keys, context-aware authentication, cache isolation and gatekeeper tests.
 
